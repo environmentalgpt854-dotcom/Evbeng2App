@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console | Engineering Hub</title>
+<meta name="theme-color" content="#0B3D91">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+    --brand:#0B3D91;
+    --brand-dark:#082f72;
+    --brand-light:#1e5fcf;
+    --accent:#ff9800;
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --text:#1a2238;
+    --muted:#6b7a99;
+    --border:#e3eaf5;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#d97706;
+    --sidebar-bg:#0f1d3a;
+    --sidebar-bg-2:#15264a;
+    --sidebar-text:#aebddd;
+    --sidebar-active:#1e5fcf;
+    --shadow-sm:0 1px 3px rgba(15,29,58,.06);
+    --shadow:0 4px 14px rgba(15,29,58,.08);
+    --shadow-lg:0 12px 30px rgba(15,29,58,.12);
+    --radius:14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:14px;
+    line-height:1.5;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ---------- Loading gate ---------- */
+.role-gate{
+    position:fixed;inset:0;
+    background:linear-gradient(135deg,#0B3D91,#1e5fcf);
+    display:flex;align-items:center;justify-content:center;
+    z-index:1000;padding:20px;
+}
+.role-gate.hidden{display:none}
+.gate-card{
+    background:#fff;border-radius:18px;padding:34px 30px;
+    max-width:420px;width:100%;text-align:center;box-shadow:var(--shadow-lg);
+}
+.gate-card .gate-logo{
+    width:60px;height:60px;border-radius:15px;margin:0 auto 16px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-light));
+    display:grid;place-items:center;color:#fff;font-size:1.6rem;
+}
+.gate-card h2{color:var(--brand);margin-bottom:6px;font-size:1.3rem}
+.gate-card p{color:var(--muted);font-size:.88rem;margin-bottom:20px}
+.gate-spinner{
+    width:32px;height:32px;margin:10px auto 0;
+    border:3px solid rgba(11,61,145,.2);
+    border-top-color:var(--brand);border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Layout ---------- */
+.admin-layout{display:flex;min-height:100vh}
+
+.sidebar{
+    width:250px;
+    background:linear-gradient(180deg,var(--sidebar-bg) 0%,var(--sidebar-bg-2) 100%);
+    color:var(--sidebar-text);
+    display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;bottom:0;
+    z-index:200;transition:transform .3s ease;
+}
+.sidebar-header{
+    padding:22px 20px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sidebar-logo{
+    width:42px;height:42px;border-radius:11px;
+    background:linear-gradient(135deg,var(--accent),#ffb74d);
+    display:grid;place-items:center;color:#fff;font-size:1.2rem;flex:none;
+}
+.sidebar-brand{display:flex;flex-direction:column;line-height:1.2}
+.sidebar-brand strong{color:#fff;font-size:1rem}
+.sidebar-brand span{font-size:.72rem;opacity:.7}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 10px}
+.sidebar-nav .nav-label{
+    font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;
+    padding:14px 12px 6px;opacity:.5;
+}
+.sidebar-nav a{
+    display:flex;align-items:center;gap:12px;
+    padding:11px 12px;border-radius:10px;
+    font-size:.9rem;font-weight:500;color:var(--sidebar-text);
+    cursor:pointer;transition:.18s;margin-bottom:2px;
+}
+.sidebar-nav a i{width:18px;text-align:center;font-size:.95rem}
+.sidebar-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.sidebar-nav a.active{
+    background:var(--sidebar-active);color:#fff;
+    box-shadow:0 4px 12px rgba(30,95,207,.4);
+}
+.sidebar-nav a .badge{
+    margin-left:auto;background:var(--accent);color:#fff;
+    font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:10px;
+    min-width:18px;text-align:center;
+}
+
+.sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-user{
+    display:flex;align-items:center;gap:10px;padding:8px;
+    border-radius:10px;background:rgba(255,255,255,.04);
+}
+.sidebar-user .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--brand-light),var(--accent));
+    display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;flex:none;
+}
+.sidebar-user .meta{flex:1;min-width:0}
+.sidebar-user .meta strong{display:block;color:#fff;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user .meta span{font-size:.7rem;opacity:.7}
+.sidebar-user .logout-btn{
+    background:none;border:none;color:var(--sidebar-text);cursor:pointer;
+    padding:6px;font-size:1rem;border-radius:6px;
+}
+.sidebar-user .logout-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+.main-area{flex:1;margin-left:250px;display:flex;flex-direction:column;min-width:0}
+.topbar{
+    background:var(--card);padding:14px 22px;
+    display:flex;align-items:center;gap:16px;
+    box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:100;
+}
+.menu-toggle{
+    background:none;border:none;font-size:1.2rem;cursor:pointer;
+    color:var(--text);padding:6px 10px;border-radius:8px;display:none;
+}
+.menu-toggle:hover{background:var(--bg)}
+.page-title{font-size:1.25rem;font-weight:700;color:var(--brand);flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-pill{
+    background:var(--bg);padding:6px 12px;border-radius:20px;
+    font-size:.78rem;color:var(--muted);font-weight:600;
+    display:flex;align-items:center;gap:6px;
+}
+.topbar-pill i{color:var(--success)}
+
+.content{padding:22px;flex:1;max-width:1400px;width:100%;margin:0 auto}
+.section{display:none;animation:fade .25s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Cards & widgets ---------- */
+.card{
+    background:var(--card);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.card-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;flex-wrap:wrap;gap:10px;
+}
+.card-head h2{font-size:1.05rem;color:var(--brand);font-weight:700}
+.card-head .sub{font-size:.82rem;color:var(--muted);margin-top:2px}
+
+.stat-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:16px;margin-bottom:18px;
+}
+.stat-card{
+    background:var(--card);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:14px;border-left:4px solid var(--brand);
+}
+.stat-card.green{border-left-color:var(--success)}
+.stat-card.orange{border-left-color:var(--accent)}
+.stat-card.red{border-left-color:var(--danger)}
+.stat-card.purple{border-left-color:#7c3aed}
+.stat-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:#eef3ff;display:grid;place-items:center;
+    color:var(--brand);font-size:1.3rem;flex:none;
+}
+.stat-card.green .stat-icon{background:#dcfce7;color:var(--success)}
+.stat-card.orange .stat-icon{background:#fef3c7;color:var(--accent)}
+.stat-card.red .stat-icon{background:#fee2e2;color:var(--danger)}
+.stat-card.purple .stat-icon{background:#ede9fe;color:#7c3aed}
+.stat-meta{flex:1;min-width:0}
+.stat-meta .num{font-size:1.6rem;font-weight:700;color:var(--text);line-height:1.1}
+.stat-meta .label{font-size:.8rem;color:var(--muted);margin-top:2px}
+
+.btn{
+    padding:9px 14px;border:none;border-radius:9px;
+    font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s;
+    display:inline-flex;align-items:center;gap:7px;
+}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:#e68900}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-warning:hover{background:#b45309}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:600px}
+thead th{
+    background:#f7faff;color:var(--brand);text-align:left;padding:12px 14px;
+    font-weight:700;border-bottom:2px solid var(--border);white-space:nowrap;
+    font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;
+}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f9fbff}
+.status-tag{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
+}
+.status-tag.active{background:#dcfce7;color:var(--success)}
+.status-tag.disabled{background:#fee2e2;color:var(--danger)}
+.status-tag.expired{background:#fef3c7;color:var(--warning)}
+.status-tag.paid{background:#dcfce7;color:var(--success)}
+.status-tag.pending{background:#fef3c7;color:var(--warning)}
+.status-tag.rejected{background:#fee2e2;color:var(--danger)}
+.status-tag.none{background:#f1f5f9;color:var(--muted)}
+
+.action-btns{display:flex;gap:5px;flex-wrap:wrap}
+.icon-btn{
+    width:30px;height:30px;border-radius:7px;border:none;cursor:pointer;
+    display:grid;place-items:center;font-size:.8rem;color:#fff;
+}
+.icon-btn.edit{background:var(--brand-light)}
+.icon-btn.delete{background:var(--danger)}
+.icon-btn.enable{background:var(--success)}
+.icon-btn.disable{background:var(--warning)}
+.icon-btn.approve{background:var(--success)}
+.icon-btn.reject{background:var(--danger)}
+.icon-btn.view{background:#7c3aed}
+.icon-btn:hover{opacity:.85}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field{margin-bottom:0}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:6px}
+.field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--border);
+    border-radius:9px;font-size:.88rem;background:#fbfdff;outline:none;
+    font-family:inherit;transition:.15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--brand-light);background:#fff;
+    box-shadow:0 0 0 3px rgba(30,95,207,.1);
+}
+.field textarea{resize:vertical;min-height:80px}
+
+.subtabs{
+    display:flex;flex-wrap:wrap;gap:6px;background:var(--card);padding:6px;
+    border-radius:11px;box-shadow:var(--shadow-sm);margin-bottom:16px;
+}
+.subtabs button{
+    padding:8px 16px;border:none;background:transparent;cursor:pointer;
+    font-size:.85rem;font-weight:600;color:var(--muted);border-radius:8px;
+    white-space:nowrap;transition:.15s;display:flex;align-items:center;gap:7px;
+}
+.subtabs button:hover{background:var(--bg);color:var(--text)}
+.subtabs button.active{background:var(--brand);color:#fff}
+/* Make the Payment Setup tab visually distinct so it's easy to find */
+#payTabs button[data-ptab="setup"]{margin-left:auto;background:rgba(var(--brand-rgb,11,61,145),.08);color:var(--brand);border:1.5px solid var(--brand-light)}
+#payTabs button[data-ptab="setup"]:hover{background:var(--brand);color:#fff}
+#payTabs button[data-ptab="setup"].active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(15,29,58,.5);
+    backdrop-filter:blur(3px);align-items:flex-start;justify-content:center;
+    padding:30px 16px;z-index:500;overflow-y:auto;
+}
+.modal-overlay.show{display:flex}
+.modal-card{background:var(--card);border-radius:16px;max-width:560px;width:100%;box-shadow:var(--shadow-lg);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{color:var(--brand);font-size:1.05rem}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:8px}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-body{padding:22px}
+.modal-body .field{margin-bottom:14px}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+.question-card{border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;background:#fbfdff}
+.question-card .q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.question-card .q-head strong{color:var(--brand);font-size:.9rem}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.status-box{padding:11px 14px;border-radius:9px;font-size:.85rem;margin-top:12px;display:none;align-items:center;gap:8px}
+.status-box.show{display:flex}
+.status-box.success{background:#f0fdf4;color:var(--success);border:1px solid #bbf7d0}
+.status-box.error{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
+
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{
+    background:var(--text);color:#fff;padding:12px 16px;border-radius:10px;
+    font-size:.85rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;
+    animation:slideIn .25s ease;max-width:340px;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+.toast.info{background:var(--brand-light)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty i{font-size:2.4rem;opacity:.4;margin-bottom:10px;display:block}
+.empty p{font-size:.9rem}
+
+.payment-proof{
+    background:#f8fafc;border:1px dashed var(--border);border-radius:8px;
+    padding:10px 12px;font-family:monospace;font-size:.9rem;word-break:break-all;
+    color:var(--brand);margin:6px 0;
+}
+
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sidebar-backdrop.show{display:block}
+
+@media (max-width:900px){
+    .form-grid{grid-template-columns:1fr}
+    .opt-grid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main-area{margin-left:0}
+    .menu-toggle{display:block}
+    .content{padding:16px}
+    .stat-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .stat-meta .num{font-size:1.3rem}
+    .topbar-pill{display:none}
+}
+@media (max-width:480px){
+    .stat-grid{grid-template-columns:1fr}
+    .card{padding:16px}
+    .modal-foot{flex-direction:column-reverse}
+    .modal-foot .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SILENT LOADER (blank screen during auth check) ============ -->
+<div class="role-gate" id="roleGate" style="background:var(--bg)">
+    <div class="gate-card" style="box-shadow:none;background:transparent">
+        <div class="gate-spinner"></div>
+    </div>
+</div>
+
+<!-- ============ ADMIN LAYOUT ============ -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="sidebar-brand">
+                <strong>Engineering Hub</strong>
+                <span>Admin Console</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a class="active" data-section="overview"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+            <a data-section="students"><i class="fa-solid fa-users"></i> Students</a>
+            <a data-section="resources"><i class="fa-solid fa-folder-tree"></i> Resources</a>
+
+            <div class="nav-label">Operations</div>
+            <a data-section="payments"><i class="fa-solid fa-money-bill-wave"></i> Payments <span class="badge" id="payBadge" style="display:none">0</span></a>
+            <a data-section="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+
+            <div class="nav-label">System</div>
+            <a data-section="settings"><i class="fa-solid fa-gear"></i> Website Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="meta">
+                    <strong id="userName">Admin</strong>
+                    <span id="userEmail">admin@hub</span>
+                </div>
+                <button class="logout-btn" title="Sign out" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button class="menu-toggle" onclick="openSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="page-title" id="pageTitle">Overview</h1>
+            <div class="topbar-right">
+                <span class="topbar-pill"><i class="fa-solid fa-circle"></i> Live</span>
+                <a href="dashboard.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Site</a>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <!-- =========== OVERVIEW =========== -->
+            <section class="section active" id="section-overview">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-meta"><div class="num" id="statUsers">0</div><div class="label">Total Students</div></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="stat-meta"><div class="num" id="statActive">0</div><div class="label">Active Accounts</div></div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <div class="stat-meta"><div class="num" id="statTrial">0</div><div class="label">On Trial Now</div></div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+                        <div class="stat-meta"><div class="num" id="statResources">0</div><div class="label">Resources Uploaded</div></div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-meta"><div class="num" id="statPending">0</div><div class="label">Payments to Approve</div></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-meta"><div class="num" id="statSubscribed">0</div><div class="label">Subscribed Students</div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h2>Recent Students</h2><div class="sub">Latest signups on the platform</div></div>
+                        <button class="btn btn-outline btn-sm" onclick="goSection('students')">View all <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Joined</th><th>Access</th><th>Payment</th></tr></thead>
+                            <tbody id="recentUsersBody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h2>Payments Awaiting Approval</h2><div class="sub">Students who submitted a transaction ID</div></div>
+                        <button class="btn btn-outline btn-sm" onclick="goSection('payments')">View all <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                    <div id="pendingPreview"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div><h2>Quick Actions</h2><div class="sub">Common administrative tasks</div></div></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px">
+                        <button class="btn btn-primary" onclick="goSection('students');setTimeout(()=>openUserModal(),100)"><i class="fa-solid fa-user-plus"></i> Add Student</button>
+                        <button class="btn btn-accent" onclick="goSection('resources')"><i class="fa-solid fa-upload"></i> Upload Resource</button>
+                        <button class="btn btn-warning" onclick="goSection('announcements')"><i class="fa-solid fa-bullhorn"></i> Post Announcement</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========== STUDENTS =========== -->
+            <section class="section" id="section-students">
+                <div class="card">
+                    <div class="card-head">
+                        <div><h2>Student Management</h2><div class="sub">Create accounts, manage trial periods, access and subscriptions</div></div>
+                        <button class="btn btn-primary" onclick="openUserModal()"><i class="fa-solid fa-user-plus"></i> Add Student</button>
+                    </div>
+                    <div style="margin-bottom:12px">
+                        <input type="text" id="userSearch" placeholder="Search by name, email or WhatsApp..." oninput="renderUsers()" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:.88rem;outline:none">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr>
+                                <th>Name</th><th>Email</th><th>WhatsApp</th>
+                                <th>Signed Up</th><th>Trial Ends</th><th>Days Left</th>
+                                <th>Access</th><th>Payment</th><th>Actions</th>
+                            </tr></thead>
+                            <tbody id="usersBody"><tr><td colspan="9" class="empty">Loading students...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========== RESOURCES (now includes Quizzes) =========== -->
+            <section class="section" id="section-resources">
+                <div class="subtabs" id="resourceTabs">
+                    <button class="active" data-rtab="videos"><i class="fa-solid fa-play"></i> Videos</button>
+                    <button data-rtab="documents"><i class="fa-solid fa-file-lines"></i> Documents</button>
+                    <button data-rtab="pastpapers"><i class="fa-solid fa-box-archive"></i> Past Papers</button>
+                    <button data-rtab="tasks"><i class="fa-solid fa-list-check"></i> Tasks</button>
+                    <button data-rtab="quizzes"><i class="fa-solid fa-circle-question"></i> Quizzes</button>
+                </div>
+
+                <!-- Resource panels (videos/documents/pastpapers/tasks) -->
+                <div id="resourcePanel">
+                    <div class="card">
+                        <div class="card-head">
+                            <div><h2 id="resourceTitle">Videos</h2><div class="sub" id="resourceSub">Manage video lesson links</div></div>
+                            <button class="btn btn-primary" onclick="openResourceModal()"><i class="fa-solid fa-plus"></i> Add New</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table id="resourceTable">
+                                <thead id="resourceHead"></thead>
+                                <tbody id="resourceBody"><tr><td class="empty">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz panel -->
+                <div id="quizPanel" style="display:none">
+                    <div class="card">
+                        <div class="card-head">
+                            <div><h2 id="quizFormTitle">Create Quiz</h2><div class="sub">Build quizzes with auto-graded multiple choice questions</div></div>
+                        </div>
+                        <div id="editBanner" style="display:none;background:#fff3cd;color:#856404;padding:10px 14px;border-radius:9px;border:1px solid #ffe08a;margin-bottom:14px;font-size:.85rem;font-weight:600">
+                            <i class="fa-solid fa-pen-to-square"></i> You are editing an existing quiz.
+                        </div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Course / Subject</label>
+                                <select id="quizSubject">
+                                    <option value="">-- Select Course --</option>
+                                    <option value="BI210">BI210</option>
+                                    <option value="CH210">CH210</option>
+                                    <option value="PH210">PH210</option>
+                                    <option value="MA210">MA210</option>
+                                    <option value="EN111">EN111</option>
+                                    <option value="ED111">ED111</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Quiz Title</label>
+                                <input type="text" id="quizTitle" placeholder="e.g. Term 1 Quiz 1">
+                            </div>
+                            <div class="field full">
+                                <label>Time (minutes)</label>
+                                <input type="number" id="quizTime" min="1" value="10">
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+                            <strong style="color:var(--brand);font-size:.9rem">Questions</strong>
+                            <button class="btn btn-outline btn-sm" onclick="addQuestion()"><i class="fa-solid fa-plus"></i> Add Question</button>
+                        </div>
+                        <div id="questionsContainer" style="margin-top:12px"></div>
+                        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px">
+                            <button class="btn btn-primary" id="saveQuizBtn" onclick="saveQuiz()"><i class="fa-solid fa-floppy-disk"></i> Save Quiz</button>
+                            <button class="btn btn-warning" id="updateQuizBtn" onclick="updateQuiz()" style="display:none"><i class="fa-solid fa-pen"></i> Update Quiz</button>
+                            <button class="btn btn-outline" onclick="resetQuizForm()"><i class="fa-solid fa-eraser"></i> Clear Form</button>
+                            <button class="btn btn-danger" id="cancelEditBtn" onclick="cancelQuizEdit()" style="display:none">Cancel Edit</button>
+                        </div>
+                        <div id="quizStatus" class="status-box"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><div><h2>Published Quizzes</h2><div class="sub">All quizzes currently available to students</div></div></div>
+                        <div id="quizList"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading quizzes...</p></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========== PAYMENTS (approval workflow) =========== -->
+            <section class="section" id="section-payments">
+                <div class="subtabs" id="payTabs">
+                    <button class="active" data-ptab="pending"><i class="fa-solid fa-clock"></i> Pending Approval <span class="badge" id="pendingBadge" style="display:none">0</span></button>
+                    <button data-ptab="confirmed"><i class="fa-solid fa-check"></i> Confirmed</button>
+                    <button data-ptab="rejected"><i class="fa-solid fa-xmark"></i> Rejected</button>
+                    <button data-ptab="all"><i class="fa-solid fa-list"></i> All Records</button>
+                    <button data-ptab="setup"><i class="fa-solid fa-sliders"></i> Payment Setup</button>
+                </div>
+
+                <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+                    <div class="stat-card orange"><div class="stat-icon"><i class="fa-solid fa-clock"></i></div><div class="stat-meta"><div class="num" id="payPending">0</div><div class="label">Pending</div></div></div>
+                    <div class="stat-card green"><div class="stat-icon"><i class="fa-solid fa-check"></i></div><div class="stat-meta"><div class="num" id="payConfirmed">0</div><div class="label">Confirmed</div></div></div>
+                    <div class="stat-card red"><div class="stat-icon"><i class="fa-solid fa-xmark"></i></div><div class="stat-meta"><div class="num" id="payRejected">0</div><div class="label">Rejected</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-coins"></i></div><div class="stat-meta"><div class="num" id="payTotal">K0</div><div class="label">Total Confirmed</div></div></div>
+                </div>
+
+                <div class="card" id="payApprovalCard">
+                    <div class="card-head">
+                        <div><h2 id="payTitle">Pending Approval</h2><div class="sub" id="paySub">Review transaction IDs and approve to grant subscription access</div></div>
+                    </div>
+                    <div id="paymentsList"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+
+                <!-- Payment Setup panel (mobile money methods + course pricing) -->
+                <div id="paySetupPanel" style="display:none">
+                    <div class="card">
+                        <div class="card-head">
+                            <div><h2>Mobile Money Methods</h2><div class="sub">Add the names and numbers students see when paying. Mobile money is the default channel.</div></div>
+                            <button class="btn btn-primary" onclick="openMethodModal()"><i class="fa-solid fa-plus"></i> Add Method</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Method Name</th><th>Number / Account</th><th>Registered Name</th><th>Actions</th></tr></thead>
+                                <tbody id="methodsBody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div><h2>Course Pricing</h2><div class="sub">Set the price per course. Students tick the courses they are paying for and the total is summed automatically.</div></div>
+                            <button class="btn btn-primary" onclick="openCourseModal()"><i class="fa-solid fa-plus"></i> Add Course</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Course Code</th><th>Course Name</th><th>Price (ZMW)</th><th>Actions</th></tr></thead>
+                                <tbody id="coursesBody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                            <div class="field" style="flex:1;min-width:200px">
+                                <label>Subscription Duration (days granted on approval)</label>
+                                <input type="number" id="setupSubDays" min="1" value="30">
+                            </div>
+                            <button class="btn btn-success" onclick="saveSubDays()" style="align-self:flex-end"><i class="fa-solid fa-floppy-disk"></i> Save Duration</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========== ANNOUNCEMENTS =========== -->
+            <section class="section" id="section-announcements">
+                <div class="card">
+                    <div class="card-head">
+                        <div><h2>Broadcast Announcements</h2><div class="sub">Send notices that students see on their dashboard</div></div>
+                        <button class="btn btn-primary" onclick="openAnnouncementModal()"><i class="fa-solid fa-plus"></i> New Announcement</button>
+                    </div>
+                    <div id="announcementsList"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+            </section>
+
+            <!-- =========== SETTINGS =========== -->
+            <section class="section" id="section-settings">
+                <div class="card">
+                    <div class="card-head"><div><h2>Website Settings</h2><div class="sub">General configuration for the platform</div></div></div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Site Name</label>
+                            <input type="text" id="setSiteName" placeholder="Engineering Hub">
+                        </div>
+                        <div class="field">
+                            <label>Support WhatsApp Number</label>
+                            <input type="text" id="setWhatsapp" placeholder="+260 77 000 0000">
+                        </div>
+                        <div class="field">
+                            <label>Trial Days (new signups)</label>
+                            <input type="number" id="setTrialDays" min="0" value="7">
+                        </div>
+                        <div class="field full">
+                            <label>Access Mode (how new signups are treated)</label>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+                                <label style="display:flex;align-items:center;gap:8px;background:#fbfdff;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;flex:1;min-width:200px">
+                                    <input type="radio" name="accessMode" value="restricted" style="width:auto;accent-color:var(--danger)">
+                                    <span><strong style="color:var(--danger)">Full Restriction</strong><br><span style="font-size:.78rem;color:var(--muted)">New students locked out until a payment is approved.</span></span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:8px;background:#fbfdff;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;cursor:pointer;flex:1;min-width:200px">
+                                    <input type="radio" name="accessMode" value="trial" style="width:auto;accent-color:var(--success)">
+                                    <span><strong style="color:var(--success)">Free Trial</strong><br><span style="font-size:.78rem;color:var(--muted)">New students get a free trial (Trial Days) with full access.</span></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="field full">
+                            <label>Welcome Message (shown on dashboard)</label>
+                            <textarea id="setWelcome" placeholder="Welcome to Engineering Hub..."></textarea>
+                        </div>
+                        <div class="field full">
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                                <input type="checkbox" id="setMaintenance" style="width:auto">
+                                <span><strong>Maintenance Mode</strong> — temporarily block student access</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+                        <button class="btn btn-outline" onclick="loadSettings()"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- ============ GENERIC MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="modalTitle">Modal</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot" id="modalFoot"></div>
+    </div>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============ SCRIPT ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {
+    getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {
+    getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, serverTimestamp, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import {
+    getFunctions, httpsCallable
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-functions.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCvL_D8wRVC3hS0mEvTt2J_D-LG7wFFpx0",
+    authDomain: "environmentalgpt-4974a.firebaseapp.com",
+    projectId: "environmentalgpt-4974a",
+    storageBucket: "environmentalgpt-4974a.firebasestorage.app",
+    messagingSenderId: "947094029861",
+    appId: "1:947094029861:web:ffa5c1ad4abff06d6e21cc",
+    measurementId: "G-36T3Y37DS4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const functions = getFunctions(app);
+
+/* ============ STATE ============ */
+let currentUserEmail = null;
+let currentUserName = "Admin";
+let currentUserUid = null;
+let settingsCache = { trialDays:7, subscriptionDays:30, siteName:'Engineering Hub', supportWhatsapp:'', welcomeMessage:'', maintenanceMode:false, accessMode:'restricted' };
+
+let usersCache = [];
+let paymentsCache = [];
+let announcementsCache = [];
+let quizzesCache = [];
+const resourcesCache = { videos:[], documents:[], pastpapers:[], tasks:[] };
+
+// Admin-managed payment configuration (Firestore collections: payMethods, courses)
+let payMethodsCache = [];   // { id, name, number, accountName }
+let coursesCache = [];      // { id, code, name, price }
+
+// The existing course catalog already used across the platform (videos, documents,
+// past papers, quizzes). Seeded into the `courses` collection on first load so the
+// admin immediately sees them and only needs to set/edit the price (and the real
+// course name). The admin can still add, edit or delete any entry afterwards.
+const DEFAULT_COURSES = [
+    { code:'BI210', name:'Biology I',        price:50 },
+    { code:'CH210', name:'Chemistry I',      price:50 },
+    { code:'PH210', name:'Physics I',        price:50 },
+    { code:'MA210', name:'Mathematics I',    price:50 },
+    { code:'EN211', name:'English II',       price:50 },
+    { code:'ED211', name:'Education II',     price:50 }
+];
+
+const RESOURCES = {
+    videos:    { label:'Video',    subjects:['BI210','CH210','PH210','MA210','EN211','ED211'] },
+    documents: { label:'Document', subjects:['BI210','CH210','PH210','MA210','EN211','ED211'] },
+    pastpapers:{ label:'Past Paper', subjects:['BI210','CH210','PH210','MA210','EN211','ED211'] },
+    tasks:     { label:'Task',     subjects:[] }
+};
+let currentResourceTab = 'videos';
+let currentPayTab = 'pending';
+
+let questionCount = 0;
+let editingQuizId = null;
+
+/* ============ AUTH (role-only, no security code) ============ */
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+    currentUserEmail = user.email || "admin@hub";
+    currentUserName = user.displayName || (user.email ? user.email.split('@')[0] : "Admin");
+    currentUserUid = user.uid;
+
+    // Load settings first (used by payment approval duration)
+    await loadSettingsIntoCache();
+
+    let role = 'student';
+    try {
+        const udoc = await getDoc(doc(db, 'users', user.uid));
+        if (udoc.exists()) {
+            const d = udoc.data();
+            role = d.role || 'student';
+            if (d.name) currentUserName = d.name;
+        }
+    } catch(e){}
+
+    document.getElementById('userName').textContent = currentUserName;
+    document.getElementById('userEmail').textContent = currentUserEmail;
+    document.getElementById('userAvatar').textContent = (currentUserName[0]||'A').toUpperCase();
+
+    if (role !== 'admin') {
+        // Not an admin — silently redirect, no message shown
+        window.location.replace('dashboard.html');
+        return;
+    }
+
+    // Admin confirmed — unlock
+    document.getElementById('roleGate').classList.add('hidden');
+    document.getElementById('adminLayout').style.display = 'flex';
+    initEverything();
+});
+
+window.doLogout = async () => {
+    try { await signOut(auth); } catch(e){}
+    window.location.href = 'login.html';
+};
+
+/* ============ NAVIGATION ============ */
+document.querySelectorAll('.sidebar-nav a').forEach(a => {
+    a.addEventListener('click', () => goSection(a.dataset.section));
+});
+window.goSection = (sec) => {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-'+sec).classList.add('active');
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.toggle('active', a.dataset.section === sec));
+    const titles = { overview:'Overview', students:'Students', resources:'Resources', payments:'Payments', announcements:'Announcements', settings:'Website Settings' };
+    document.getElementById('pageTitle').textContent = titles[sec] || 'Admin';
+    closeSidebar();
+};
+window.openSidebar = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').classList.add('show'); };
+window.closeSidebar = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('show'); };
+
+/* ============ TOAST + MODAL ============ */
+window.toast = (msg, type='info') => {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icon = type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info';
+    t.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${msg}</span>`;
+    wrap.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(20px)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 3500);
+};
+window.openModal = (title, bodyHTML, footHTML='') => {
+    document.getElementById('modalTitle').innerHTML = title;
+    document.getElementById('modalBody').innerHTML = bodyHTML;
+    document.getElementById('modalFoot').innerHTML = footHTML;
+    document.getElementById('modalOverlay').classList.add('show');
+};
+window.closeModal = () => { document.getElementById('modalOverlay').classList.remove('show'); };
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if (e.target.id === 'modalOverlay') closeModal(); });
+
+/* ============ INIT ============ */
+function initEverything(){
+    loadUsersLive();
+    loadResourcesLive('videos');
+    loadResourcesLive('documents');
+    loadResourcesLive('pastpapers');
+    loadResourcesLive('tasks');
+    loadQuizzesLive();
+    loadPaymentsLive();
+    loadMethodsLive();
+    loadCoursesLive();
+    loadAnnouncementsLive();
+    loadSettings();
+    setupResourceTabs();
+    setupPayTabs();
+    resetQuizForm();
+}
+
+/* ============ HELPERS ============ */
+function esc(s){ if (s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(ts){ if (!ts) return '-'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString(); }
+function fmtDateTime(ts){ if (!ts) return '-'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString(); }
+
+// Compute a user's current access state
+// Returns: { status:'trial'|'subscribed'|'expired'|'disabled', label, tagClass, endDate, daysLeft }
+function userAccessState(u){
+    if (u.disabled) return { status:'disabled', label:'Disabled', tagClass:'disabled', endDate:null, daysLeft:0 };
+    const today = new Date();
+    // Subscription takes priority over trial
+    if (u.subscriptionEnd) {
+        const subEnd = u.subscriptionEnd.toDate ? u.subscriptionEnd.toDate() : new Date(u.subscriptionEnd);
+        if (subEnd > today) {
+            const days = Math.ceil((subEnd - today)/(1000*60*60*24));
+            return { status:'subscribed', label:'Subscribed', tagClass:'paid', endDate:subEnd, daysLeft:days };
+        }
+        // subscription expired — fall through to trial check
+    }
+    if (u.trialEndDate) {
+        const trialEnd = u.trialEndDate.toDate ? u.trialEndDate.toDate() : new Date(u.trialEndDate);
+        if (trialEnd > today) {
+            const days = Math.ceil((trialEnd - today)/(1000*60*60*24));
+            return { status:'trial', label:'On Trial', tagClass:'active', endDate:trialEnd, daysLeft:days };
+        }
+        return { status:'expired', label:'Expired', tagClass:'expired', endDate:trialEnd, daysLeft:0 };
+    }
+    return { status:'expired', label:'No Access', tagClass:'expired', endDate:null, daysLeft:0 };
+}
+
+// Compute a user's payment status from paymentsCache
+// Returns: { status:'none'|'pending'|'confirmed'|'rejected', label, tagClass, latestPayment }
+function userPaymentState(uid){
+    const userPays = paymentsCache.filter(p => p.studentUid === uid || p.studentEmail === (usersCache.find(u=>u.id===uid)?.email));
+    if (userPays.length === 0) return { status:'none', label:'None', tagClass:'none', latestPayment:null };
+    // sort by date desc
+    userPays.sort((a,b) => (b.submittedAt?.seconds||b.date?.seconds||0) - (a.submittedAt?.seconds||a.date?.seconds||0));
+    const latest = userPays[0];
+    const map = { pending:{label:'Pending',tagClass:'pending'}, confirmed:{label:'Paid',tagClass:'paid'}, rejected:{label:'Rejected',tagClass:'rejected'} };
+    const m = map[latest.status] || {label:'None',tagClass:'none'};
+    return { status:latest.status||'none', label:m.label, tagClass:m.tagClass, latestPayment:latest };
+}
+
+/* ============ STUDENTS (collection: users) ============ */
+function loadUsersLive(){
+    onSnapshot(collection(db, 'users'), snap => {
+        usersCache = [];
+        snap.forEach(d => usersCache.push({ id:d.id, ...d.data() }));
+        usersCache.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+        renderUsers();
+        renderOverview();
+        renderPayments(); // payment status depends on users
+    });
+}
+
+window.renderUsers = () => {
+    const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
+    const tbody = document.getElementById('usersBody');
+    const recent = document.getElementById('recentUsersBody');
+    let list = usersCache;
+    if (q) list = list.filter(u =>
+        (u.name||'').toLowerCase().includes(q) ||
+        (u.email||'').toLowerCase().includes(q) ||
+        (u.whatsapp||'').toLowerCase().includes(q)
+    );
+
+    if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fa-solid fa-users-slash"></i><p>No students found</p></td></tr>`;
+    } else {
+        tbody.innerHTML = list.map(u => userRowHTML(u)).join('');
+    }
+
+    if (recent) {
+        const top5 = usersCache.slice(0,5);
+        if (top5.length === 0) {
+            recent.innerHTML = `<tr><td colspan="6" class="empty">No students yet</td></tr>`;
+        } else {
+            recent.innerHTML = top5.map(u => {
+                const acc = userAccessState(u);
+                const pay = userPaymentState(u.id);
+                return `<tr>
+                    <td><strong>${esc(u.name||'-')}</strong></td>
+                    <td>${esc(u.email||'-')}</td>
+                    <td>${esc(u.whatsapp||'-')}</td>
+                    <td>${fmtDate(u.createdAt)}</td>
+                    <td><span class="status-tag ${acc.tagClass}">${acc.label}</span></td>
+                    <td><span class="status-tag ${pay.tagClass}">${pay.label}</span></td>
+                </tr>`;
+            }).join('');
+        }
+    }
+};
+
+function userRowHTML(u){
+    const signup = u.createdAt ? new Date(u.createdAt.seconds*1000) : new Date();
+    const trialEnd = u.trialEndDate ? new Date(u.trialEndDate.seconds*1000) : new Date(signup.getTime()+7*24*60*60*1000);
+    const acc = userAccessState(u);
+    const pay = userPaymentState(u.id);
+    return `
+        <tr>
+            <td><strong>${esc(u.name||'-')}</strong></td>
+            <td>${esc(u.email||'-')}</td>
+            <td>${esc(u.whatsapp||'-')}</td>
+            <td>${signup.toLocaleDateString()}</td>
+            <td>${trialEnd.toLocaleDateString()}</td>
+            <td>${acc.daysLeft > 0 ? acc.daysLeft : 0}</td>
+            <td><span class="status-tag ${acc.tagClass}">${acc.label}</span></td>
+            <td><span class="status-tag ${pay.tagClass}">${pay.label}</span></td>
+            <td>
+                <div class="action-btns">
+                    <button class="icon-btn ${u.disabled?'enable':'disable'}" title="${u.disabled?'Enable':'Disable'}" onclick="toggleUser('${u.id}', ${!!u.disabled})">
+                        <i class="fa-solid ${u.disabled?'fa-circle-check':'fa-ban'}"></i>
+                    </button>
+                    <button class="icon-btn edit" title="Edit" onclick="editUser('${u.id}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="icon-btn view" title="Grant Subscription" onclick="grantSubscription('${u.id}')"><i class="fa-solid fa-crown"></i></button>
+                    <button class="icon-btn delete" title="Delete" onclick="deleteUser('${u.id}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+}
+
+window.openUserModal = () => {
+    const today = new Date();
+    const trialDefault = new Date(today.getTime()+(settingsCache.trialDays||7)*24*60*60*1000).toISOString().slice(0,10);
+    openModal(
+        '<i class="fa-solid fa-user-plus"></i> Add Student',
+        `<div class="form-grid">
+            <div class="field full"><label>Full Name</label><input type="text" id="m_name" placeholder="John Doe"></div>
+            <div class="field"><label>Email</label><input type="email" id="m_email" placeholder="you@example.com"></div>
+            <div class="field"><label>WhatsApp</label><input type="tel" id="m_whatsapp" placeholder="+260 77 123 4567"></div>
+            <div class="field"><label>Password</label><input type="text" id="m_password" placeholder="Min 6 characters"></div>
+            <div class="field"><label>Trial End Date</label><input type="date" id="m_trial" value="${trialDefault}"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px"><i class="fa-solid fa-info-circle"></i> This creates both an Authentication login and a student record.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveUser()"><i class="fa-solid fa-floppy-disk"></i> Create Student</button>`
+    );
+};
+
+window.saveUser = async () => {
+    const name = document.getElementById('m_name').value.trim();
+    const email = document.getElementById('m_email').value.trim();
+    const whatsapp = document.getElementById('m_whatsapp').value.trim();
+    const password = document.getElementById('m_password').value;
+    const trialDate = document.getElementById('m_trial').value;
+    if (!name || !email || !whatsapp || !password || !trialDate) return toast('Please fill all fields','error');
+    if (password.length < 6) return toast('Password must be at least 6 characters','error');
+    try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, 'users', cred.user.uid), {
+            name, email, whatsapp, disabled:false, role:'student',
+            createdAt:new Date(), trialEndDate:new Date(trialDate)
+        });
+        toast('Student created successfully','success');
+        closeModal();
+        setTimeout(()=>window.location.reload(), 800);
+    } catch(err){
+        let msg = err.message;
+        if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered.';
+        toast(msg, 'error');
+    }
+};
+
+window.toggleUser = async (uid, currentlyDisabled) => {
+    try {
+        await updateDoc(doc(db, 'users', uid), { disabled: !currentlyDisabled });
+        toast(`Student ${currentlyDisabled?'enabled':'disabled'}`, 'success');
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.editUser = (uid) => {
+    const u = usersCache.find(x => x.id === uid);
+    if (!u) return;
+    const trialEnd = u.trialEndDate ? new Date(u.trialEndDate.seconds*1000).toISOString().slice(0,10) : '';
+    const subEnd = u.subscriptionEnd ? new Date(u.subscriptionEnd.seconds*1000).toISOString().slice(0,10) : '';
+    openModal(
+        '<i class="fa-solid fa-pen"></i> Edit Student',
+        `<div class="form-grid">
+            <div class="field full"><label>Full Name</label><input type="text" id="e_name" value="${esc(u.name||'')}"></div>
+            <div class="field"><label>Email</label><input type="email" id="e_email" value="${esc(u.email||'')}"></div>
+            <div class="field"><label>WhatsApp</label><input type="tel" id="e_whatsapp" value="${esc(u.whatsapp||'')}"></div>
+            <div class="field"><label>Trial End Date</label><input type="date" id="e_trial" value="${trialEnd}"></div>
+            <div class="field"><label>Subscription End Date</label><input type="date" id="e_sub" value="${subEnd}"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px"><i class="fa-solid fa-info-circle"></i> Changing the email here only updates the database record, not the Auth login email.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveEditUser('${uid}')"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>`
+    );
+};
+
+window.saveEditUser = async (uid) => {
+    const name = document.getElementById('e_name').value.trim();
+    const email = document.getElementById('e_email').value.trim();
+    const whatsapp = document.getElementById('e_whatsapp').value.trim();
+    const trial = document.getElementById('e_trial').value;
+    const sub = document.getElementById('e_sub').value;
+    if (!name || !email) return toast('Name and email are required','error');
+    try {
+        const update = { name, email, whatsapp, trialEndDate: new Date(trial) };
+        if (sub) update.subscriptionEnd = new Date(sub);
+        else update.subscriptionEnd = null;
+        await updateDoc(doc(db, 'users', uid), update);
+        toast('Student updated','success');
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.grantSubscription = (uid) => {
+    const u = usersCache.find(x => x.id === uid);
+    if (!u) return;
+    const today = new Date();
+    const defaultEnd = new Date(today.getTime() + (settingsCache.subscriptionDays||30)*24*60*60*1000).toISOString().slice(0,10);
+    openModal(
+        '<i class="fa-solid fa-crown"></i> Grant Subscription',
+        `<p>Manually grant subscription access to <strong>${esc(u.name||'')}</strong>.</p>
+        <div class="field" style="margin-top:14px">
+            <label>Subscription End Date</label>
+            <input type="date" id="g_sub_end" value="${defaultEnd}">
+        </div>
+        <div class="field" style="margin-top:12px">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="g_full_access" checked style="width:auto">
+                <span><strong>Full access (all courses)</strong> — untick to grant access to no specific course (student stays locked to content until a course payment is approved).</span>
+            </label>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px"><i class="fa-solid fa-info-circle"></i> This is normally done automatically when you approve a payment, but you can set it manually here.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-success" onclick="saveGrantSubscription('${uid}')"><i class="fa-solid fa-check"></i> Grant Access</button>`
+    );
+};
+window.saveGrantSubscription = async (uid) => {
+    const end = document.getElementById('g_sub_end').value;
+    if (!end) return toast('Pick an end date','error');
+    const fullAccess = document.getElementById('g_full_access').checked;
+    try {
+        const update = { subscriptionEnd: new Date(end) };
+        // '__ALL__' sentinel = student sees every course's resources.
+        update.approvedCourses = fullAccess ? ['__ALL__'] : [];
+        // Clear any leftover free-trial so the subscription governs access.
+        update.trialEndDate = null;
+        await updateDoc(doc(db, 'users', uid), update);
+        toast('Subscription granted','success');
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.deleteUser = (uid) => {
+    const u = usersCache.find(x => x.id === uid);
+    if (!u) return;
+    openModal(
+        '<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Student',
+        `<p>Permanently delete <strong>${esc(u.name||'')}</strong> (${esc(u.email||'')})?</p>
+         <p style="margin-top:10px;font-size:.85rem;color:var(--muted)">This removes their database record. Their login (Auth) account removal requires a Cloud Function.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteUser('${uid}')"><i class="fa-solid fa-trash"></i> Delete Permanently</button>`
+    );
+};
+window.confirmDeleteUser = async (uid) => {
+    try {
+        await deleteDoc(doc(db, 'users', uid));
+        try {
+            const fn = httpsCallable(functions, 'deleteAuthUser');
+            await fn({ uid });
+            toast('Student deleted (database + login)','success');
+        } catch(fnErr){
+            toast('Database record deleted. Login account needs manual removal in Firebase Console.', 'info');
+        }
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ RESOURCES + QUIZZES (unified under Resources) ============ */
+function setupResourceTabs(){
+    document.querySelectorAll('#resourceTabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#resourceTabs button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentResourceTab = btn.dataset.rtab;
+            if (currentResourceTab === 'quizzes') {
+                document.getElementById('resourcePanel').style.display = 'none';
+                document.getElementById('quizPanel').style.display = 'block';
+            } else {
+                document.getElementById('resourcePanel').style.display = 'block';
+                document.getElementById('quizPanel').style.display = 'none';
+                renderResourceTable();
+            }
+        });
+    });
+}
+
+function loadResourcesLive(col){
+    onSnapshot(query(collection(db, col), orderBy('order')), snap => {
+        resourcesCache[col] = [];
+        snap.forEach(d => resourcesCache[col].push({ id:d.id, ...d.data() }));
+        renderResourceTable();
+        renderOverview();
+    }, () => {
+        // fallback without orderBy
+        onSnapshot(collection(db, col), snap => {
+            resourcesCache[col] = [];
+            snap.forEach(d => resourcesCache[col].push({ id:d.id, ...d.data() }));
+            renderResourceTable();
+            renderOverview();
+        });
+    });
+}
+
+window.renderResourceTable = () => {
+    if (currentResourceTab === 'quizzes') return; // quiz panel handles its own rendering
+    const tab = currentResourceTab;
+    const list = resourcesCache[tab] || [];
+    const head = document.getElementById('resourceHead');
+    const body = document.getElementById('resourceBody');
+    const title = document.getElementById('resourceTitle');
+    const sub = document.getElementById('resourceSub');
+
+    const subs = { videos:['Videos','Manage video lesson links'], documents:['Documents','Manage document links'], pastpapers:['Past Papers','Manage past paper links'], tasks:['Tasks','Manage assignment / task links'] };
+    title.textContent = subs[tab][0];
+    sub.textContent = subs[tab][1];
+
+    let headers;
+    if (tab==='videos' || tab==='documents') headers = ['Order','Title','Subject','Link','Actions'];
+    else if (tab==='pastpapers') headers = ['Title','Subject','Year','Link','Actions'];
+    else headers = ['Title','Description','Due','Link','Actions'];
+
+    head.innerHTML = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+
+    if (list.length === 0) {
+        body.innerHTML = `<tr><td colspan="${headers.length}" class="empty"><i class="fa-solid fa-inbox"></i><p>No ${subs[tab][0].toLowerCase()} yet. Click "Add New" to upload.</p></td></tr>`;
+        return;
+    }
+
+    body.innerHTML = list.map(item => {
+        let cells = '';
+        if (tab==='videos' || tab==='documents') {
+            cells = `<td>${item.order ?? ''}</td><td><strong>${esc(item.title||'')}</strong></td><td>${esc(item.subject||'')}</td><td><a href="${esc(item.link||'')}" target="_blank" style="color:var(--brand-light)"><i class="fa-solid fa-up-right-from-square"></i> Open</a></td>`;
+        } else if (tab==='pastpapers') {
+            cells = `<td><strong>${esc(item.title||'')}</strong></td><td>${esc(item.subject||'')}</td><td>${esc(item.year||'')}</td><td><a href="${esc(item.link||'')}" target="_blank" style="color:var(--brand-light)"><i class="fa-solid fa-up-right-from-square"></i> Open</a></td>`;
+        } else if (tab==='tasks') {
+            const due = item.dueDate ? (item.dueDate.toDate ? item.dueDate.toDate() : new Date(item.dueDate)) : null;
+            cells = `<td><strong>${esc(item.title||'')}</strong></td><td>${esc(item.description||'')}</td><td>${due ? due.toLocaleDateString() : '-'}</td><td><a href="${esc(item.link||'')}" target="_blank" style="color:var(--brand-light)"><i class="fa-solid fa-up-right-from-square"></i> Open</a></td>`;
+        }
+        return `<tr>${cells}<td><div class="action-btns"><button class="icon-btn edit" onclick="editResource('${tab}','${item.id}')"><i class="fa-solid fa-pen"></i></button><button class="icon-btn delete" onclick="deleteResource('${tab}','${item.id}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+    }).join('');
+};
+
+window.openResourceModal = () => {
+    const tab = currentResourceTab;
+    const cfg = RESOURCES[tab];
+    let fields = '';
+    if (tab==='videos' || tab==='documents') {
+        fields = `<div class="field"><label>Order</label><input type="number" id="r_order" min="1" value="1"></div>
+            <div class="field"><label>Title</label><input type="text" id="r_title" placeholder="Title"></div>
+            <div class="field"><label>Subject</label><select id="r_subject"><option value="">Select</option>${cfg.subjects.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+            <div class="field"><label>Link</label><input type="text" id="r_link" placeholder="https://..."></div>`;
+    } else if (tab==='pastpapers') {
+        fields = `<div class="field"><label>Title</label><input type="text" id="r_title" placeholder="Title"></div>
+            <div class="field"><label>Subject</label><select id="r_subject"><option value="">Select</option>${cfg.subjects.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+            <div class="field"><label>Year</label><input type="text" id="r_year" placeholder="2025"></div>
+            <div class="field"><label>Link</label><input type="text" id="r_link" placeholder="https://..."></div>`;
+    } else if (tab==='tasks') {
+        fields = `<div class="field full"><label>Title</label><input type="text" id="r_title" placeholder="Task title"></div>
+            <div class="field full"><label>Description</label><textarea id="r_desc" placeholder="Task description"></textarea></div>
+            <div class="field"><label>Due Date</label><input type="date" id="r_due"></div>
+            <div class="field"><label>Link</label><input type="text" id="r_link" placeholder="https://..."></div>`;
+    }
+    openModal(`<i class="fa-solid fa-plus"></i> Add ${cfg.label}`, `<div class="form-grid">${fields}</div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveResource()"><i class="fa-solid fa-floppy-disk"></i> Save</button>`);
+    window._editingResourceId = null;
+};
+
+window.editResource = (tab, id) => {
+    const item = resourcesCache[tab].find(x => x.id === id);
+    if (!item) return;
+    const cfg = RESOURCES[tab];
+    window.openResourceModal();
+    window._editingResourceId = id;
+    document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen"></i> Edit ${cfg.label}`;
+    setTimeout(() => {
+        if (tab==='videos' || tab==='documents') {
+            document.getElementById('r_order').value = item.order || '';
+            document.getElementById('r_title').value = item.title || '';
+            document.getElementById('r_subject').value = item.subject || '';
+            document.getElementById('r_link').value = item.link || '';
+        } else if (tab==='pastpapers') {
+            document.getElementById('r_title').value = item.title || '';
+            document.getElementById('r_subject').value = item.subject || '';
+            document.getElementById('r_year').value = item.year || '';
+            document.getElementById('r_link').value = item.link || '';
+        } else if (tab==='tasks') {
+            document.getElementById('r_title').value = item.title || '';
+            document.getElementById('r_desc').value = item.description || '';
+            if (item.dueDate) {
+                const d = item.dueDate.toDate ? item.dueDate.toDate() : new Date(item.dueDate);
+                document.getElementById('r_due').value = d.toISOString().slice(0,10);
+            }
+            document.getElementById('r_link').value = item.link || '';
+        }
+    }, 30);
+};
+
+window.saveResource = async () => {
+    const tab = currentResourceTab;
+    let data = {};
+    if (tab==='videos' || tab==='documents') {
+        data = { order: parseInt(document.getElementById('r_order').value)||999, title: document.getElementById('r_title').value.trim(), subject: document.getElementById('r_subject').value, link: document.getElementById('r_link').value.trim() };
+    } else if (tab==='pastpapers') {
+        data = { title: document.getElementById('r_title').value.trim(), subject: document.getElementById('r_subject').value, year: document.getElementById('r_year').value.trim(), link: document.getElementById('r_link').value.trim() };
+    } else if (tab==='tasks') {
+        data = { title: document.getElementById('r_title').value.trim(), description: document.getElementById('r_desc').value.trim(), dueDate: new Date(document.getElementById('r_due').value), link: document.getElementById('r_link').value.trim() };
+    }
+    if (!data.title || !data.link) return toast('Title and Link are required','error');
+    try {
+        if (window._editingResourceId) {
+            await updateDoc(doc(db, tab, window._editingResourceId), data);
+            toast('Updated successfully','success');
+        } else {
+            await addDoc(collection(db, tab), data);
+            toast('Added successfully','success');
+        }
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.deleteResource = (tab, id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete',
+        `<p>Delete this ${RESOURCES[tab].label.toLowerCase()}?</p>
+         <p style="margin-top:8px;font-size:.85rem;color:var(--muted)"><i class="fa-solid fa-shield-halved"></i> The owner's uploaded data is precious — only delete if certain.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteResource('${tab}','${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeleteResource = async (tab, id) => {
+    try { await deleteDoc(doc(db, tab, id)); toast('Deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ---- Quiz builder ---- */
+function loadQuizzesLive(){
+    onSnapshot(collection(db, 'quizzes'), snap => {
+        quizzesCache = [];
+        snap.forEach(d => quizzesCache.push({ id:d.id, ...d.data() }));
+        quizzesCache.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+        renderQuizList();
+        renderOverview();
+    });
+}
+
+window.addQuestion = (data=null) => {
+    questionCount++;
+    const qId = 'q_' + questionCount;
+    const answerValue = data?.answer ?? data?.correctAnswer ?? data?.correctOption ?? "";
+    const div = document.createElement('div');
+    div.className = 'question-card';
+    div.id = qId;
+    div.innerHTML = `
+        <div class="q-head"><strong>Question ${questionCount}</strong><button class="btn btn-danger btn-sm" onclick="removeQuestion('${qId}')"><i class="fa-solid fa-trash"></i> Remove</button></div>
+        <div class="field" style="margin-bottom:10px"><label>Question Text</label><textarea class="q-text" placeholder="Enter question here...">${data?.question || ""}</textarea></div>
+        <div class="opt-grid">
+            <div class="field"><label>Option A</label><input type="text" class="q-a" value="${data?.options?.[0] || ""}"></div>
+            <div class="field"><label>Option B</label><input type="text" class="q-b" value="${data?.options?.[1] || ""}"></div>
+            <div class="field"><label>Option C</label><input type="text" class="q-c" value="${data?.options?.[2] || ""}"></div>
+            <div class="field"><label>Option D</label><input type="text" class="q-d" value="${data?.options?.[3] || ""}"></div>
+        </div>
+        <div class="field" style="margin-bottom:10px"><label>Correct Answer</label><select class="q-ans"><option value="">-- Select --</option><option value="0" ${Number(answerValue)===0?"selected":""}>A</option><option value="1" ${Number(answerValue)===1?"selected":""}>B</option><option value="2" ${Number(answerValue)===2?"selected":""}>C</option><option value="3" ${Number(answerValue)===3?"selected":""}>D</option></select></div>
+        <div class="field"><label>Explanation / Correction</label><textarea class="q-exp" placeholder="Why is this answer correct?">${data?.explanation || ""}</textarea></div>`;
+    document.getElementById('questionsContainer').appendChild(div);
+};
+window.removeQuestion = (id) => { const el = document.getElementById(id); if (el) el.remove(); };
+
+function showQuizStatus(msg, type='success'){
+    const box = document.getElementById('quizStatus');
+    box.className = 'status-box show ' + type;
+    const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+    box.innerHTML = `<i class="fa-solid ${icon}"></i> ${msg}`;
+}
+function clearQuizStatus(){ document.getElementById('quizStatus').className = 'status-box'; }
+function setQuizEditMode(on){
+    document.getElementById('quizFormTitle').textContent = on ? 'Edit Quiz' : 'Create Quiz';
+    document.getElementById('editBanner').style.display = on ? 'block' : 'none';
+    document.getElementById('saveQuizBtn').style.display = on ? 'none' : 'inline-flex';
+    document.getElementById('updateQuizBtn').style.display = on ? 'inline-flex' : 'none';
+    document.getElementById('cancelEditBtn').style.display = on ? 'inline-flex' : 'none';
+}
+window.resetQuizForm = () => {
+    document.getElementById('quizSubject').value = '';
+    document.getElementById('quizTitle').value = '';
+    document.getElementById('quizTime').value = 10;
+    document.getElementById('questionsContainer').innerHTML = '';
+    questionCount = 0;
+    editingQuizId = null;
+    clearQuizStatus();
+    setQuizEditMode(false);
+    addQuestion();
+};
+window.cancelQuizEdit = () => { resetQuizForm(); showQuizStatus('Edit cancelled.','success'); };
+
+function collectQuizData(){
+    const subject = document.getElementById('quizSubject').value.trim();
+    const title = document.getElementById('quizTitle').value.trim();
+    const timeMinutes = parseInt(document.getElementById('quizTime').value);
+    if (!subject) { showQuizStatus('Please select a course.','error'); return null; }
+    if (!title) { showQuizStatus('Please enter quiz title.','error'); return null; }
+    if (!timeMinutes || timeMinutes < 1) { showQuizStatus('Please enter a valid time in minutes.','error'); return null; }
+    const cards = document.querySelectorAll('.question-card');
+    if (cards.length === 0) { showQuizStatus('Please add at least one question.','error'); return null; }
+    const questions = [];
+    for (let c of cards) {
+        const question = c.querySelector('.q-text').value.trim();
+        const a = c.querySelector('.q-a').value.trim();
+        const b = c.querySelector('.q-b').value.trim();
+        const cc = c.querySelector('.q-c').value.trim();
+        const d = c.querySelector('.q-d').value.trim();
+        const answer = c.querySelector('.q-ans').value;
+        const exp = c.querySelector('.q-exp').value.trim();
+        if (!question || !a || !b || !cc || !d || answer === '') { showQuizStatus('Please complete all fields for every question.','error'); return null; }
+        questions.push({ question, options:[a,b,cc,d], answer: parseInt(answer), explanation: exp || "No explanation provided." });
+    }
+    return { subject, title, timeMinutes, questions };
+}
+window.saveQuiz = async () => {
+    clearQuizStatus();
+    const data = collectQuizData();
+    if (!data) return;
+    try {
+        showQuizStatus('Saving quiz...','success');
+        await addDoc(collection(db, 'quizzes'), { ...data, createdAt: serverTimestamp() });
+        showQuizStatus('Quiz saved successfully!','success');
+        resetQuizForm();
+    } catch(e){ showQuizStatus('Failed to save quiz: '+e.message,'error'); }
+};
+window.updateQuiz = async () => {
+    clearQuizStatus();
+    if (!editingQuizId) { showQuizStatus('No quiz selected for editing.','error'); return; }
+    const data = collectQuizData();
+    if (!data) return;
+    try {
+        showQuizStatus('Updating quiz...','success');
+        await updateDoc(doc(db, 'quizzes', editingQuizId), { ...data, updatedAt: serverTimestamp() });
+        showQuizStatus('Quiz updated successfully!','success');
+        resetQuizForm();
+    } catch(e){ showQuizStatus('Failed to update quiz: '+e.message,'error'); }
+};
+window.editQuiz = async (id) => {
+    clearQuizStatus();
+    try {
+        const d = await getDoc(doc(db, 'quizzes', id));
+        if (!d.exists()) { showQuizStatus('Quiz not found.','error'); return; }
+        const data = d.data();
+        editingQuizId = id;
+        document.getElementById('quizSubject').value = data.subject || '';
+        document.getElementById('quizTitle').value = data.title || '';
+        document.getElementById('quizTime').value = data.timeMinutes || 10;
+        document.getElementById('questionsContainer').innerHTML = '';
+        questionCount = 0;
+        const qs = Array.isArray(data.questions) ? data.questions : [];
+        if (qs.length === 0) addQuestion(); else qs.forEach(q => addQuestion(q));
+        setQuizEditMode(true);
+        showQuizStatus('Quiz loaded for editing.','success');
+        document.getElementById('section-resources').scrollIntoView({behavior:'smooth'});
+    } catch(e){ showQuizStatus('Failed to load quiz: '+e.message,'error'); }
+};
+window.deleteQuiz = (id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Quiz', `<p>Delete this quiz?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteQuiz('${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeleteQuiz = async (id) => {
+    try { await deleteDoc(doc(db, 'quizzes', id)); if (editingQuizId === id) resetQuizForm(); toast('Quiz deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+function renderQuizList(){
+    const wrap = document.getElementById('quizList');
+    if (quizzesCache.length === 0) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-circle-question"></i><p>No quizzes published yet.</p></div>`;
+        return;
+    }
+    wrap.innerHTML = quizzesCache.map(item => `
+        <div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+                <div style="font-weight:700;color:var(--brand)">${esc(item.title||'')}</div>
+                <div style="font-size:.82rem;color:var(--muted);margin-top:3px">
+                    <i class="fa-solid fa-book"></i> ${esc(item.subject||'N/A')} &nbsp;•&nbsp;
+                    <i class="fa-solid fa-clock"></i> ${item.timeMinutes||0} min &nbsp;•&nbsp;
+                    <i class="fa-solid fa-list-ol"></i> ${item.questions?.length||0} questions
+                </div>
+            </div>
+            <div class="action-btns">
+                <button class="btn btn-warning btn-sm" onclick="editQuiz('${item.id}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQuiz('${item.id}')"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+        </div>`).join('');
+}
+
+/* ============ PAYMENTS (approval workflow)
+   Collection: payments
+   Fields: studentUid, studentName, studentEmail, amount, method, transactionId (proof),
+           status (pending|confirmed|rejected), submittedAt, reviewedAt, reviewedBy,
+           subscriptionEnd (set on confirm), adminNote
+   On confirm: also update users/{uid}.subscriptionEnd = payments.subscriptionEnd
+   ============ */
+function loadPaymentsLive(){
+    onSnapshot(collection(db, 'payments'), snap => {
+        paymentsCache = [];
+        snap.forEach(d => paymentsCache.push({ id:d.id, ...d.data() }));
+        paymentsCache.sort((a,b) => (b.submittedAt?.seconds||0) - (a.submittedAt?.seconds||0));
+        renderPayments();
+        renderOverview();
+        renderUsers(); // payment status column depends on payments
+    });
+}
+
+function setupPayTabs(){
+    document.querySelectorAll('#payTabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#payTabs button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPayTab = btn.dataset.ptab;
+            // toggle panels
+            const setup = currentPayTab === 'setup';
+            document.getElementById('paySetupPanel').style.display = setup ? 'block' : 'none';
+            document.getElementById('payApprovalCard').style.display = setup ? 'none' : 'block';
+            // hide stat grid on setup tab
+            document.querySelector('#section-payments .stat-grid').style.display = setup ? 'none' : 'grid';
+            renderPayments();
+        });
+    });
+}
+
+function renderPayments(){
+    // Setup tab has its own panels; nothing to render in the approval card
+    if (currentPayTab === 'setup') {
+        renderMethods();
+        renderCourses();
+        return;
+    }
+    const wrap = document.getElementById('paymentsList');
+    const titles = { pending:'Pending Approval', confirmed:'Confirmed Payments', rejected:'Rejected Payments', all:'All Payment Records' };
+    const subs = { pending:'Review transaction IDs and approve to grant subscription access', confirmed:'Students with active paid subscriptions', rejected:'Payments that were rejected', all:'Every payment record on the platform' };
+    document.getElementById('payTitle').textContent = titles[currentPayTab];
+    document.getElementById('paySub').textContent = subs[currentPayTab];
+
+    let list = paymentsCache;
+    if (currentPayTab !== 'all') list = paymentsCache.filter(p => (p.status||'pending') === currentPayTab);
+
+    // stats
+    const pending = paymentsCache.filter(p => (p.status||'pending') === 'pending');
+    const confirmed = paymentsCache.filter(p => p.status === 'confirmed');
+    const rejected = paymentsCache.filter(p => p.status === 'rejected');
+    const total = confirmed.reduce((s,p) => s + (parseFloat(p.amount)||0), 0);
+    setNum('payPending', pending.length);
+    setNum('payConfirmed', confirmed.length);
+    setNum('payRejected', rejected.length);
+    setNum('payTotal', 'K' + total);
+
+    // sidebar badge
+    const badge = document.getElementById('payBadge');
+    const pendingBadge = document.getElementById('pendingBadge');
+    if (pending.length > 0) {
+        badge.style.display = 'inline-block'; badge.textContent = pending.length;
+        pendingBadge.style.display = 'inline-block'; pendingBadge.textContent = pending.length;
+    } else {
+        badge.style.display = 'none'; pendingBadge.style.display = 'none';
+    }
+
+    // overview pending preview
+    const preview = document.getElementById('pendingPreview');
+    if (preview) {
+        if (pending.length === 0) {
+            preview.innerHTML = `<div class="empty"><i class="fa-solid fa-check-circle"></i><p>No payments awaiting approval.</p></div>`;
+        } else {
+            preview.innerHTML = pending.slice(0,3).map(p => `
+                <div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                    <div>
+                        <div style="font-weight:700;color:var(--brand)">${esc(p.studentName||'-')}</div>
+                        <div style="font-size:.82rem;color:var(--muted);margin-top:3px">
+                            <i class="fa-solid fa-money-bill"></i> K${p.amount||0} &nbsp;•&nbsp;
+                            <i class="fa-solid fa-credit-card"></i> ${esc(p.method||'-')} &nbsp;•&nbsp;
+                            <i class="fa-solid fa-hashtag"></i> ${esc(p.transactionId||'-')}
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="goSection('payments')"><i class="fa-solid fa-eye"></i> Review</button>
+                </div>`).join('');
+        }
+    }
+
+    if (list.length === 0) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-inbox"></i><p>No payment records in this view.</p></div>`;
+        return;
+    }
+
+    wrap.innerHTML = list.map(p => {
+        const tagMap = { pending:'pending', confirmed:'paid', rejected:'rejected' };
+        const tagClass = tagMap[p.status||'pending'] || 'none';
+        const label = (p.status||'pending').charAt(0).toUpperCase() + (p.status||'pending').slice(1);
+        const submitted = p.submittedAt ? (p.submittedAt.toDate ? p.submittedAt.toDate() : new Date(p.submittedAt)) : null;
+        return `
+        <div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+                <div style="flex:1;min-width:240px">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                        <strong style="color:var(--brand);font-size:1rem">${esc(p.studentName||'-')}</strong>
+                        <span class="status-tag ${tagClass}">${label}</span>
+                    </div>
+                    <div style="font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:3px">
+                        <div><i class="fa-solid fa-envelope"></i> ${esc(p.studentEmail||'-')}</div>
+                        <div><i class="fa-solid fa-money-bill-wave"></i> Amount: <strong>K${p.amount||0}</strong> &nbsp;•&nbsp; <i class="fa-solid fa-credit-card"></i> ${esc(p.method||'-')}</div>
+                        ${p.courses && p.courses.length ? `<div><i class="fa-solid fa-book"></i> Courses paid: ${p.courses.map(c=>esc(c.code||c.name||'')).join(', ')}</div>` : ''}
+                        <div><i class="fa-solid fa-calendar"></i> Submitted: ${submitted ? submitted.toLocaleString() : '-'}</div>
+                    </div>
+                    <div style="margin-top:10px">
+                        <div style="font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:4px"><i class="fa-solid fa-receipt"></i> Proof of Payment (Transaction ID)</div>
+                        <div class="payment-proof">${esc(p.transactionId||'— not provided —')}</div>
+                    </div>
+                    ${p.adminNote ? `<div style="margin-top:8px;font-size:.82rem;color:var(--muted)"><i class="fa-solid fa-comment"></i> Admin note: ${esc(p.adminNote)}</div>` : ''}
+                    ${p.subscriptionEnd ? `<div style="margin-top:6px;font-size:.82rem;color:var(--success)"><i class="fa-solid fa-circle-check"></i> Subscription active until ${fmtDate(p.subscriptionEnd)}</div>` : ''}
+                </div>
+                <div class="action-btns" style="flex-direction:column">
+                    ${(p.status||'pending') === 'pending' ? `
+                        <button class="btn btn-success btn-sm" onclick="approvePayment('${p.id}')"><i class="fa-solid fa-check"></i> Approve</button>
+                        <button class="btn btn-danger btn-sm" onclick="rejectPayment('${p.id}')"><i class="fa-solid fa-xmark"></i> Reject</button>
+                    ` : ``}
+                    <button class="btn btn-outline btn-sm" onclick="editPayment('${p.id}')"><i class="fa-solid fa-pen"></i> Edit Details</button>
+                    <button class="icon-btn delete" onclick="deletePayment('${p.id}')" title="Delete" style="width:auto;padding:6px 10px"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+window.approvePayment = (id) => {
+    const p = paymentsCache.find(x => x.id === id);
+    if (!p) return;
+    const today = new Date();
+    const defaultEnd = new Date(today.getTime() + (settingsCache.subscriptionDays||30)*24*60*60*1000).toISOString().slice(0,10);
+    const defaultAmount = p.amount || (p.courses ? p.courses.reduce((s,c)=>s+(parseFloat(c.price)||0),0) : 0) || 0;
+    openModal(
+        '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i> Approve Payment',
+        `<p>Approve payment from <strong>${esc(p.studentName||'')}</strong>?</p>
+         <p style="margin-top:6px;font-size:.85rem;color:var(--muted)">Approving grants the student full access until the subscription end date. This will also update the student's record.</p>
+        <div class="form-grid" style="margin-top:14px">
+            <div class="field"><label>Amount Confirmed (ZMW)</label><input type="number" id="ap_amount" min="0" value="${defaultAmount}"></div>
+            <div class="field"><label>Subscription End Date</label><input type="date" id="ap_subend" value="${defaultEnd}"></div>
+            <div class="field full"><label>Admin Note (optional)</label><input type="text" id="ap_note" placeholder="e.g. Paid in full"></div>
+        </div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-success" onclick="confirmApprovePayment('${id}')"><i class="fa-solid fa-check"></i> Confirm Approval</button>`
+    );
+};
+window.confirmApprovePayment = async (id) => {
+    const p = paymentsCache.find(x => x.id === id);
+    if (!p) return;
+    const amount = parseFloat(document.getElementById('ap_amount').value) || 0;
+    const subEnd = document.getElementById('ap_subend').value;
+    const note = document.getElementById('ap_note').value.trim();
+    if (!subEnd) return toast('Pick a subscription end date','error');
+    try {
+        const subEndDate = new Date(subEnd);
+        // 1. Update the payment record
+        await updateDoc(doc(db, 'payments', id), {
+            status: 'confirmed',
+            amount,
+            subscriptionEnd: subEndDate,
+            reviewedAt: serverTimestamp(),
+            reviewedBy: currentUserEmail,
+            adminNote: note
+        });
+        // 2. Update the student: set subscriptionEnd AND accumulate the course
+        //    codes paid for into approvedCourses. Paying for a course unlocks
+        //    ONLY that course's resources (per-course access control).
+        if (p.studentUid) {
+            try {
+                const paidCodes = (p.courses || []).map(c => c.code).filter(Boolean);
+                let merged = [];
+                const uSnap = await getDoc(doc(db, 'users', p.studentUid));
+                if (uSnap.exists()) {
+                    merged = Array.from(new Set([...(uSnap.data().approvedCourses || []), ...paidCodes]));
+                } else {
+                    merged = Array.from(new Set(paidCodes));
+                }
+                await updateDoc(doc(db, 'users', p.studentUid), {
+                    subscriptionEnd: subEndDate,
+                    approvedCourses: merged,
+                    // Clear any leftover free-trial so the student's access is
+                    // governed SOLELY by this subscription + approvedCourses.
+                    // (Without this, a leftover trialEndDate would unlock every
+                    // course for free — the revenue leak.)
+                    trialEndDate: null
+                });
+            } catch(e){}
+        }
+        toast('Payment approved & course access granted','success');
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.rejectPayment = (id) => {
+    openModal('<i class="fa-solid fa-xmark" style="color:var(--danger)"></i> Reject Payment',
+        `<p>Reject this payment? The student will be notified and will need to submit a new one.</p>
+        <div class="field" style="margin-top:14px"><label>Reason (optional)</label><input type="text" id="rp_note" placeholder="e.g. Invalid transaction ID"></div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmRejectPayment('${id}')"><i class="fa-solid fa-xmark"></i> Reject Payment</button>`);
+};
+window.confirmRejectPayment = async (id) => {
+    const note = document.getElementById('rp_note').value.trim();
+    try {
+        await updateDoc(doc(db, 'payments', id), {
+            status: 'rejected',
+            reviewedAt: serverTimestamp(),
+            reviewedBy: currentUserEmail,
+            adminNote: note
+        });
+        toast('Payment rejected','success');
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.editPayment = (id) => {
+    const p = paymentsCache.find(x => x.id === id);
+    if (!p) return;
+    openModal('<i class="fa-solid fa-pen"></i> Edit Payment Details',
+        `<p>These details are shown on the student's payment page.</p>
+        <div class="form-grid" style="margin-top:14px">
+            <div class="field"><label>Student Name</label><input type="text" id="ep_name" value="${esc(p.studentName||'')}"></div>
+            <div class="field"><label>Student Email</label><input type="email" id="ep_email" value="${esc(p.studentEmail||'')}"></div>
+            <div class="field"><label>Amount (ZMW)</label><input type="number" id="ep_amount" value="${p.amount||0}"></div>
+            <div class="field"><label>Method</label><input type="text" id="ep_method" value="${esc(p.method||'')}"></div>
+            <div class="field full"><label>Transaction ID (Proof)</label><input type="text" id="ep_txnid" value="${esc(p.transactionId||'')}"></div>
+            <div class="field"><label>Status</label><select id="ep_status"><option value="pending" ${(p.status||'pending')==='pending'?'selected':''}>Pending</option><option value="confirmed" ${p.status==='confirmed'?'selected':''}>Confirmed</option><option value="rejected" ${p.status==='rejected'?'selected':''}>Rejected</option></select></div>
+            <div class="field"><label>Subscription End Date</label><input type="date" id="ep_subend" value="${p.subscriptionEnd?new Date(p.subscriptionEnd.seconds?p.subscriptionEnd.toDate():p.subscriptionEnd).toISOString().slice(0,10):''}"></div>
+            <div class="field full"><label>Admin Note</label><input type="text" id="ep_note" value="${esc(p.adminNote||'')}"></div>
+        </div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveEditPayment('${id}')"><i class="fa-solid fa-floppy-disk"></i> Save</button>`);
+};
+window.saveEditPayment = async (id) => {
+    const p = paymentsCache.find(x => x.id === id);
+    if (!p) return;
+    const data = {
+        studentName: document.getElementById('ep_name').value.trim(),
+        studentEmail: document.getElementById('ep_email').value.trim(),
+        amount: parseFloat(document.getElementById('ep_amount').value) || 0,
+        method: document.getElementById('ep_method').value.trim(),
+        transactionId: document.getElementById('ep_txnid').value.trim(),
+        status: document.getElementById('ep_status').value,
+        adminNote: document.getElementById('ep_note').value.trim(),
+        reviewedAt: serverTimestamp(),
+        reviewedBy: currentUserEmail
+    };
+    const subEnd = document.getElementById('ep_subend').value;
+    if (subEnd) {
+        data.subscriptionEnd = new Date(subEnd);
+        // if confirmed, also push to user record
+        if (data.status === 'confirmed' && p.studentUid) {
+            try { await updateDoc(doc(db, 'users', p.studentUid), { subscriptionEnd: new Date(subEnd) }); } catch(e){}
+        }
+    }
+    try {
+        await updateDoc(doc(db, 'payments', id), data);
+        toast('Payment details updated','success');
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+window.deletePayment = (id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Payment',
+        `<p>Permanently delete this payment record?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeletePayment('${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeletePayment = async (id) => {
+    try { await deleteDoc(doc(db, 'payments', id)); toast('Payment deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ ANNOUNCEMENTS ============ */
+function loadAnnouncementsLive(){
+    onSnapshot(collection(db, 'announcements'), snap => {
+        announcementsCache = [];
+        snap.forEach(d => announcementsCache.push({ id:d.id, ...d.data() }));
+        announcementsCache.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+        renderAnnouncements();
+    });
+}
+function renderAnnouncements(){
+    const wrap = document.getElementById('announcementsList');
+    if (announcementsCache.length === 0) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-bullhorn"></i><p>No announcements yet</p></div>`;
+        return;
+    }
+    wrap.innerHTML = announcementsCache.map(a => {
+        const d = a.createdAt ? (a.createdAt.toDate ? a.createdAt.toDate() : new Date(a.createdAt)) : null;
+        return `<div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+                <div style="flex:1;min-width:200px">
+                    <div style="font-weight:700;color:var(--brand);font-size:1rem">${esc(a.title||'')}</div>
+                    <div style="font-size:.78rem;color:var(--muted);margin:4px 0 8px"><i class="fa-solid fa-users"></i> ${esc(a.audience||'All')} &nbsp;•&nbsp; <i class="fa-solid fa-clock"></i> ${d ? d.toLocaleString() : '-'}</div>
+                    <div style="font-size:.88rem;color:var(--text);line-height:1.5">${esc(a.message||'')}</div>
+                </div>
+                <button class="icon-btn delete" onclick="deleteAnnouncement('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        </div>`;
+    }).join('');
+}
+window.openAnnouncementModal = () => {
+    openModal('<i class="fa-solid fa-bullhorn"></i> New Announcement',
+        `<div class="field" style="margin-bottom:14px"><label>Title</label><input type="text" id="a_title" placeholder="Announcement title"></div>
+        <div class="field" style="margin-bottom:14px"><label>Message</label><textarea id="a_message" placeholder="Write your announcement..." style="min-height:100px"></textarea></div>
+        <div class="field"><label>Audience</label><select id="a_audience"><option value="All">All Students</option><option value="Active">Active Students Only</option><option value="Trial">Trial Students Only</option><option value="Subscribed">Subscribed Students Only</option></select></div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveAnnouncement()"><i class="fa-solid fa-paper-plane"></i> Publish</button>`);
+};
+window.saveAnnouncement = async () => {
+    const title = document.getElementById('a_title').value.trim();
+    const message = document.getElementById('a_message').value.trim();
+    const audience = document.getElementById('a_audience').value;
+    if (!title || !message) return toast('Title and message are required','error');
+    try { await addDoc(collection(db, 'announcements'), { title, message, audience, createdAt: serverTimestamp() }); toast('Announcement published','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+window.deleteAnnouncement = (id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Announcement', `<p>Delete this announcement?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteAnnouncement('${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeleteAnnouncement = async (id) => {
+    try { await deleteDoc(doc(db, 'announcements', id)); toast('Announcement deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ PAYMENT SETUP: methods + courses (admin-managed) ============ */
+// Collection: payMethods  { name, number, accountName }
+// Collection: courses     { code, name, price }
+function loadMethodsLive(){
+    onSnapshot(collection(db, 'payMethods'), snap => {
+        payMethodsCache = [];
+        snap.forEach(d => payMethodsCache.push({ id:d.id, ...d.data() }));
+        renderMethods();
+    });
+}
+function loadCoursesLive(){
+    onSnapshot(collection(db, 'courses'), async (snap) => {
+        coursesCache = [];
+        snap.forEach(d => coursesCache.push({ id:d.id, ...d.data() }));
+        // First run: seed the existing catalog (BI210, CH210, ...) so the admin
+        // sees the real courses immediately and only needs to set prices.
+        if (coursesCache.length === 0 && !window._coursesSeeded) {
+            window._coursesSeeded = true;
+            try {
+                for (const c of DEFAULT_COURSES) {
+                    await addDoc(collection(db, 'courses'), c);
+                }
+            } catch(e){ console.warn('course seed failed', e); }
+            return; // onSnapshot will re-fire with the seeded docs
+        }
+        renderCourses();
+    });
+}
+function renderMethods(){
+    const body = document.getElementById('methodsBody');
+    if (!body) return;
+    if (payMethodsCache.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" class="empty"><i class="fa-solid fa-mobile-screen"></i><p>No payment methods yet. Click "Add Method" to add mobile money numbers.</p></td></tr>`;
+        return;
+    }
+    body.innerHTML = payMethodsCache.map(m => `
+        <tr>
+            <td><strong>${esc(m.name||'-')}</strong></td>
+            <td>${esc(m.number||'-')}</td>
+            <td>${esc(m.accountName||'-')}</td>
+            <td><div class="action-btns">
+                <button class="icon-btn edit" onclick="editMethod('${m.id}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="icon-btn delete" onclick="deleteMethod('${m.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div></td>
+        </tr>`).join('');
+}
+function renderCourses(){
+    const body = document.getElementById('coursesBody');
+    if (!body) return;
+    if (coursesCache.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" class="empty"><i class="fa-solid fa-book"></i><p>No courses priced yet. Click "Add Course" to set prices.</p></td></tr>`;
+        return;
+    }
+    body.innerHTML = coursesCache.map(c => `
+        <tr>
+            <td><strong>${esc(c.code||'-')}</strong></td>
+            <td>${esc(c.name||'-')}</td>
+            <td><strong>K${c.price||0}</strong></td>
+            <td><div class="action-btns">
+                <button class="icon-btn edit" onclick="editCourse('${c.id}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="icon-btn delete" onclick="deleteCourse('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+            </div></td>
+        </tr>`).join('');
+}
+window.openMethodModal = () => {
+    window._editingMethodId = null;
+    openModal('<i class="fa-solid fa-mobile-screen"></i> Add Payment Method',
+        `<div class="form-grid">
+            <div class="field full"><label>Method Name</label><input type="text" id="pm_name" placeholder="e.g. MTN Mobile Money"></div>
+            <div class="field"><label>Number / Account</label><input type="text" id="pm_number" placeholder="e.g. 0963 000 000"></div>
+            <div class="field"><label>Registered Name</label><input type="text" id="pm_account" placeholder="e.g. Engineering Hub"></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:8px"><i class="fa-solid fa-info-circle"></i> Mobile money is the default channel. Add only the numbers students should pay to.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveMethod()"><i class="fa-solid fa-floppy-disk"></i> Save</button>`);
+};
+window.editMethod = (id) => {
+    const m = payMethodsCache.find(x => x.id === id);
+    if (!m) return;
+    window.openMethodModal();
+    window._editingMethodId = id;
+    document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Payment Method';
+    setTimeout(() => {
+        document.getElementById('pm_name').value = m.name || '';
+        document.getElementById('pm_number').value = m.number || '';
+        document.getElementById('pm_account').value = m.accountName || '';
+    }, 30);
+};
+window.saveMethod = async () => {
+    const name = document.getElementById('pm_name').value.trim();
+    const number = document.getElementById('pm_number').value.trim();
+    const accountName = document.getElementById('pm_account').value.trim();
+    if (!name || !number) return toast('Method name and number are required','error');
+    try {
+        if (window._editingMethodId) {
+            await updateDoc(doc(db, 'payMethods', window._editingMethodId), { name, number, accountName });
+            toast('Method updated','success');
+        } else {
+            await addDoc(collection(db, 'payMethods'), { name, number, accountName });
+            toast('Method added','success');
+        }
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+window.deleteMethod = (id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Method',
+        `<p>Remove this payment method? Students will no longer see it.</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteMethod('${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeleteMethod = async (id) => {
+    try { await deleteDoc(doc(db, 'payMethods', id)); toast('Method deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+window.openCourseModal = () => {
+    window._editingCourseId = null;
+    openModal('<i class="fa-solid fa-book"></i> Add Course',
+        `<div class="form-grid">
+            <div class="field"><label>Course Code</label><input type="text" id="cr_code" placeholder="e.g. BI210"></div>
+            <div class="field"><label>Price (ZMW)</label><input type="number" id="cr_price" min="0" value="50"></div>
+            <div class="field full"><label>Course Name</label><input type="text" id="cr_name" placeholder="e.g. Biology I"></div>
+        </div>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-primary" onclick="saveCourse()"><i class="fa-solid fa-floppy-disk"></i> Save</button>`);
+};
+window.editCourse = (id) => {
+    const c = coursesCache.find(x => x.id === id);
+    if (!c) return;
+    window.openCourseModal();
+    window._editingCourseId = id;
+    document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Edit Course';
+    setTimeout(() => {
+        document.getElementById('cr_code').value = c.code || '';
+        document.getElementById('cr_price').value = c.price || 0;
+        document.getElementById('cr_name').value = c.name || '';
+    }, 30);
+};
+window.saveCourse = async () => {
+    const code = document.getElementById('cr_code').value.trim();
+    const name = document.getElementById('cr_name').value.trim();
+    const price = parseFloat(document.getElementById('cr_price').value) || 0;
+    if (!code) return toast('Course code is required','error');
+    try {
+        if (window._editingCourseId) {
+            await updateDoc(doc(db, 'courses', window._editingCourseId), { code, name, price });
+            toast('Course updated','success');
+        } else {
+            await addDoc(collection(db, 'courses'), { code, name, price });
+            toast('Course added','success');
+        }
+        closeModal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+window.deleteCourse = (id) => {
+    openModal('<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Delete Course',
+        `<p>Remove this course from the pricing list?</p>`,
+        `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" onclick="confirmDeleteCourse('${id}')"><i class="fa-solid fa-trash"></i> Delete</button>`);
+};
+window.confirmDeleteCourse = async (id) => {
+    try { await deleteDoc(doc(db, 'courses', id)); toast('Course deleted','success'); closeModal(); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ SETTINGS ============ */
+async function loadSettingsIntoCache(){
+    try {
+        const snap = await getDoc(doc(db, 'settings', 'general'));
+        if (snap.exists()) {
+            const d = snap.data();
+            settingsCache = {
+                trialDays: d.trialDays ?? 7,
+                subscriptionDays: d.subscriptionDays ?? 30,
+                siteName: d.siteName || 'Engineering Hub',
+                supportWhatsapp: d.supportWhatsapp || '',
+                welcomeMessage: d.welcomeMessage || '',
+                maintenanceMode: !!d.maintenanceMode,
+                accessMode: d.accessMode === 'trial' ? 'trial' : 'restricted'
+            };
+        }
+    } catch(e){}
+}
+window.loadSettings = async () => {
+    try {
+        const snap = await getDoc(doc(db, 'settings', 'general'));
+        if (snap.exists()) {
+            const d = snap.data();
+            document.getElementById('setSiteName').value = d.siteName || '';
+            document.getElementById('setWhatsapp').value = d.supportWhatsapp || '';
+            document.getElementById('setTrialDays').value = d.trialDays ?? 7;
+            document.getElementById('setWelcome').value = d.welcomeMessage || '';
+            document.getElementById('setMaintenance').checked = !!d.maintenanceMode;
+            const mode = d.accessMode === 'trial' ? 'trial' : 'restricted';
+            document.querySelectorAll('input[name="accessMode"]').forEach(r => { r.checked = (r.value === mode); });
+            const ssd = document.getElementById('setupSubDays');
+            if (ssd) ssd.value = d.subscriptionDays ?? 30;
+        }
+    } catch(e){}
+};
+window.saveSettings = async () => {
+    const modeRadio = document.querySelector('input[name="accessMode"]:checked');
+    const data = {
+        siteName: document.getElementById('setSiteName').value.trim(),
+        supportWhatsapp: document.getElementById('setWhatsapp').value.trim(),
+        trialDays: parseInt(document.getElementById('setTrialDays').value) || 7,
+        welcomeMessage: document.getElementById('setWelcome').value.trim(),
+        maintenanceMode: document.getElementById('setMaintenance').checked,
+        accessMode: modeRadio ? modeRadio.value : 'restricted',
+        updatedAt: serverTimestamp()
+    };
+    try { await setDoc(doc(db, 'settings', 'general'), data, { merge:true }); settingsCache = { ...settingsCache, ...data }; toast('Settings saved','success'); }
+    catch(e){ toast('Error: '+e.message,'error'); }
+};
+window.saveSubDays = async () => {
+    const days = parseInt(document.getElementById('setupSubDays').value) || 30;
+    try {
+        await setDoc(doc(db, 'settings', 'general'), { subscriptionDays: days, updatedAt: serverTimestamp() }, { merge:true });
+        settingsCache.subscriptionDays = days;
+        toast('Subscription duration saved (' + days + ' days)','success');
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ OVERVIEW ============ */
+function renderOverview(){
+    const total = usersCache.length;
+    const active = usersCache.filter(u => !u.disabled).length;
+    const today = new Date();
+    const onTrial = usersCache.filter(u => {
+        if (u.disabled) return false;
+        const acc = userAccessState(u);
+        return acc.status === 'trial';
+    }).length;
+    const subscribed = usersCache.filter(u => {
+        const acc = userAccessState(u);
+        return acc.status === 'subscribed';
+    }).length;
+    const resourcesTotal = (resourcesCache.videos?.length||0) + (resourcesCache.documents?.length||0) + (resourcesCache.pastpapers?.length||0) + (resourcesCache.tasks?.length||0);
+    const pendingPays = paymentsCache.filter(p => (p.status||'pending') === 'pending').length;
+    setNum('statUsers', total);
+    setNum('statActive', active);
+    setNum('statTrial', onTrial);
+    setNum('statResources', resourcesTotal + (quizzesCache.length||0));
+    setNum('statPending', pendingPays);
+    setNum('statSubscribed', subscribed);
+}
+function setNum(id, v){ const el = document.getElementById(id); if (el) el.textContent = v; }
+</script>
+
+</body>
+</html>

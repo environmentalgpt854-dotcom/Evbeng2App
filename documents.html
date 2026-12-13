@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents | Engineering Hub</title>
+<meta name="theme-color" content="#0B3D91">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+    --brand:#0B3D91;
+    --brand-dark:#082f72;
+    --brand-light:#1e5fcf;
+    --accent:#ff9800;
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --text:#1a2238;
+    --muted:#6b7a99;
+    --border:#e3eaf5;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#d97706;
+    --sidebar-bg:#0f1d3a;
+    --sidebar-bg-2:#15264a;
+    --sidebar-text:#aebddd;
+    --sidebar-active:#1e5fcf;
+    --shadow-sm:0 1px 3px rgba(15,29,58,.06);
+    --shadow:0 4px 14px rgba(15,29,58,.08);
+    --shadow-lg:0 12px 30px rgba(15,29,58,.12);
+    --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+.load-gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.load-gate.hidden{display:none}
+.load-spinner{width:32px;height:32px;border:3px solid rgba(11,61,145,.2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:linear-gradient(180deg,var(--sidebar-bg) 0%,var(--sidebar-bg-2) 100%);color:var(--sidebar-text);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s ease}
+.sidebar-header{padding:22px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sidebar-logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#ffb74d);display:grid;place-items:center;color:#fff;font-size:1.2rem;flex:none}
+.sidebar-brand{display:flex;flex-direction:column;line-height:1.2}
+.sidebar-brand strong{color:#fff;font-size:1rem}
+.sidebar-brand span{font-size:.72rem;opacity:.7}
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 10px}
+.sidebar-nav .nav-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;padding:14px 12px 6px;opacity:.5}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:.9rem;font-weight:500;color:var(--sidebar-text);cursor:pointer;transition:.18s;margin-bottom:2px}
+.sidebar-nav a i{width:18px;text-align:center;font-size:.95rem}
+.sidebar-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.sidebar-nav a.active{background:var(--sidebar-active);color:#fff;box-shadow:0 4px 12px rgba(30,95,207,.4)}
+.sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand-light),var(--accent));display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;flex:none}
+.sidebar-user .meta{flex:1;min-width:0}
+.sidebar-user .meta strong{display:block;color:#fff;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user .meta span{font-size:.7rem;opacity:.7}
+.sidebar-user .logout-btn{background:none;border:none;color:var(--sidebar-text);cursor:pointer;padding:6px;font-size:1rem;border-radius:6px}
+.sidebar-user .logout-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+.main-area{flex:1;margin-left:250px;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--card);padding:14px 22px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:100}
+.menu-toggle{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text);padding:6px 10px;border-radius:8px;display:none}
+.menu-toggle:hover{background:var(--bg)}
+.page-title{font-size:1.25rem;font-weight:700;color:var(--brand);flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-pill{background:var(--bg);padding:6px 12px;border-radius:20px;font-size:.78rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.topbar-pill.trial{background:#fef3c7;color:var(--warning)}
+.topbar-pill.subscribed{background:#dcfce7;color:var(--success)}
+.topbar-pill.expired{background:#fee2e2;color:var(--danger)}
+.topbar-pill.admin{background:#ede9fe;color:#7c3aed}
+
+.content{padding:22px;flex:1;max-width:1400px;width:100%;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card-head h2{font-size:1.05rem;color:var(--brand);font-weight:700}
+.card-head .sub{font-size:.82rem;color:var(--muted);margin-top:2px}
+
+.btn{padding:9px 14px;border:none;border-radius:9px;font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty i{font-size:2.4rem;opacity:.4;margin-bottom:10px;display:block}
+.empty p{font-size:.9rem}
+
+.chooser-section{margin-bottom:22px}
+.chooser-section h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px;font-weight:700}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.course-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:18px 16px;cursor:pointer;transition:all .18s ease;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;text-align:left;font-family:inherit}
+.course-card:hover{border-color:var(--brand-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+.course-card.active{border-color:var(--brand);background:linear-gradient(135deg,#eff6ff 0%,#fff 60%);box-shadow:0 0 0 3px rgba(30,95,207,.12)}
+.course-card .cc-icon{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand-light));display:grid;place-items:center;color:#fff;font-size:1.15rem;flex:none}
+.course-card.active .cc-icon{background:linear-gradient(135deg,var(--accent),#ffb74d)}
+.course-card .cc-code{font-size:1.05rem;font-weight:700;color:var(--text);letter-spacing:.02em}
+.course-card .cc-name{font-size:.82rem;color:var(--muted);line-height:1.35}
+.course-card .cc-count{font-size:.72rem;color:var(--brand);font-weight:600;margin-top:2px}
+.course-card .cc-check{position:absolute;top:10px;right:12px;color:var(--success);font-size:1rem;opacity:0;transition:opacity .15s}
+.course-card.active .cc-check{opacity:1}
+.cc-back{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:var(--brand);font-size:.85rem;font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:12px;font-family:inherit}
+.cc-back:hover{text-decoration:underline}
+
+.locked-notice{background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);padding:18px;margin-bottom:18px;display:flex;gap:14px;align-items:flex-start}
+.locked-notice i{font-size:1.6rem;color:var(--danger);flex:none;margin-top:2px}
+.locked-notice h3{color:var(--danger);font-size:1rem;margin-bottom:4px}
+.locked-notice p{font-size:.85rem;color:var(--text);margin-bottom:10px}
+.locked-notice .btn{margin-top:4px}
+
+.filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filter-bar label{font-size:.82rem;font-weight:600;color:var(--text);white-space:nowrap}
+.filter-bar select{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:.88rem;background:#fbfdff;outline:none;font-family:inherit;cursor:pointer;min-width:180px}
+.filter-bar select:focus{border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 3px rgba(30,95,207,.1)}
+
+.res-item{background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;transition:.15s}
+.res-item:hover{border-color:var(--brand-light);box-shadow:var(--shadow-sm)}
+.res-item .ri-main{flex:1;min-width:200px}
+.res-item .ri-title{font-weight:600;color:var(--text)}
+.res-item .ri-meta{font-size:.78rem;color:var(--muted);margin-top:3px}
+.res-item .ri-subject{display:inline-block;background:#eef3ff;color:var(--brand);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:6px}
+
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sidebar-backdrop.show{display:block}
+
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--text);color:#fff;padding:12px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:slideIn .25s ease;max-width:340px}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+@media (max-width:768px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main-area{margin-left:0}
+    .menu-toggle{display:block}
+    .content{padding:16px}
+    .topbar-pill{display:none}
+}
+@media (max-width:480px){
+    .card{padding:16px}
+    .filter-bar select{width:100%}
+}
+
+</style>
+</head>
+<body>
+
+<div class="load-gate" id="loadGate">
+    <div class="load-spinner"></div>
+</div>
+
+<div class="app-layout" id="appLayout" style="display:none">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="sidebar-brand">
+                <strong>Engineering Hub</strong>
+                <span id="brandRole">Student Portal</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a href="dashboard.html"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="videos.html"><i class="fa-solid fa-play"></i> Videos</a>
+            <a href="documents.html" class="active"><i class="fa-solid fa-file-lines"></i> Documents</a>
+            <a href="pastpapers.html"><i class="fa-solid fa-box-archive"></i> Past Papers</a>
+            <a href="dashboard.html#payments"><i class="fa-solid fa-credit-card"></i> Subscription & Payments</a>
+            <a href="dashboard.html#announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+            <a id="adminLink" href="admin.html" style="display:none"><i class="fa-solid fa-user-shield"></i> Admin Console</a>
+
+            <div class="nav-label">Tools</div>
+            <a href="ca_calculator.html"><i class="fa-solid fa-calculator"></i> CA Calculator</a>
+            <a href="motivation.html"><i class="fa-solid fa-lightbulb"></i> Motivation</a>
+            <a href="about.html"><i class="fa-solid fa-phone"></i> Contact Us</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="avatar" id="userAvatar">U</div>
+                <div class="meta">
+                    <strong id="userName">User</strong>
+                    <span id="userEmail">user@hub</span>
+                </div>
+                <button class="logout-btn" title="Sign out" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button class="menu-toggle" onclick="openSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="page-title" id="pageTitle">Documents & Notes</h1>
+            <div class="topbar-right">
+                <span class="topbar-pill" id="accessPill"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <section class="section active">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2><i class="fa-solid fa-file-lines"></i> Documents & Notes</h2>
+                            <div class="sub">Pick a course below to open its reference documents and study notes.</div>
+                        </div>
+                    </div>
+
+                    <div id="courseChooser">
+                        <div class="empty"><div class="load-spinner"></div><p>Loading courses...</p></div>
+                    </div>
+
+                    <div id="resList"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCvL_D8wRVC3hS0mEvTt2J_D-LG7wFFpx0",
+    authDomain: "environmentalgpt-4974a.firebaseapp.com",
+    projectId: "environmentalgpt-4974a",
+    storageBucket: "environmentalgpt-4974a.firebasestorage.app",
+    messagingSenderId: "947094029861",
+    appId: "1:947094029861:web:ffa5c1ad4abff06d6e21cc",
+    measurementId: "G-36T3Y37DS4"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const RESOURCE_TYPE = "documents";   // 'videos' | 'documents' | 'pastpapers'
+
+let currentUserUid = null;
+let currentUserEmail = null;
+let currentUserName = 'User';
+let userRole = 'student';
+let userData = null;
+let settingsCache = { trialDays:7, subscriptionDays:30, maintenanceMode:false };
+
+let resourcesCache = [];
+let coursesCache = [];          // admin-managed, from `courses` collection
+let selectedCourse = null;
+
+/* ============ AUTH (silent gate, mirrors dashboard) ============ */
+onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.replace("login.html"); return; }
+    currentUserUid = user.uid;
+    currentUserEmail = user.email || "user@hub";
+    currentUserName = user.displayName || (user.email ? user.email.split('@')[0] : "User");
+
+    try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+            userData = snap.data();
+            userRole = userData.role || 'student';
+            if (userData.name) currentUserName = userData.name;
+        } else { userData = { role:'student' }; }
+    } catch(e) { userData = { role:'student' }; }
+
+    // load settings (for maintenance mode)
+    try {
+        const s = await getDoc(doc(db, 'settings', 'general'));
+        if (s.exists()) settingsCache = Object.assign(settingsCache, s.data());
+    } catch(e){}
+
+    if (userData.disabled) {
+        try { await signOut(auth); } catch(e){}
+        window.location.replace('login.html');
+        return;
+    }
+    if (userRole !== 'admin' && settingsCache.maintenanceMode) return; // silent hold
+
+    document.getElementById('userName').textContent = currentUserName;
+    document.getElementById('userEmail').textContent = currentUserEmail;
+    document.getElementById('userAvatar').textContent = (currentUserName[0]||'U').toUpperCase();
+    if (userRole === 'admin') {
+        document.getElementById('adminLink').style.display = 'flex';
+        document.getElementById('brandRole').textContent = 'Admin View';
+    }
+
+    document.getElementById('loadGate').classList.add('hidden');
+    document.getElementById('appLayout').style.display = 'flex';
+
+    renderAccessPill();
+    // Listen to the student's OWN user doc so access state updates live when
+    // the admin approves a payment (sets subscriptionEnd) — no reload needed.
+    if (currentUserUid) {
+        onSnapshot(doc(db, 'users', currentUserUid), snap => {
+            if (snap.exists()) { userData = snap.data(); renderAccessPill(); renderList(); }
+        });
+    }
+    loadCoursesLive();
+    loadResourcesLive();
+});
+
+window.doLogout = async () => {
+    try { await signOut(auth); } catch(e){}
+    window.location.href = 'login.html';
+};
+window.openSidebar = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').classList.add('show'); };
+window.closeSidebar = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('show'); };
+
+/* ============ ACCESS / LOCK (mirrors dashboard getAccessState) ============
+   POLICY: Per-course access control. SUBSCRIPTION WINS OVER TRIAL.
+   A student who has paid must NEVER be unlocked by a leftover free-trial date
+   (that would leak every course for free). So subscription is checked first.
+   • Admin → full access to every course.
+   • Active subscription → access ONLY to approvedCourses ('__ALL__'=every
+     course). A leftover trialEndDate is IGNORED.
+   • Else, an active free-trial (trialEndDate in the future) → full access,
+     only when the admin set accessMode='trial' at signup (before any payment).
+   • Otherwise → fully locked.
+*/
+function getAccessState(){
+    if (userRole === 'admin') return { status:'admin', hasAccess:true, fullAccess:true, approvedCourses:[] };
+    const today = new Date();
+    // 1. Subscription wins
+    if (userData && userData.subscriptionEnd) {
+        const subEnd = userData.subscriptionEnd.toDate ? userData.subscriptionEnd.toDate() : new Date(userData.subscriptionEnd);
+        if (subEnd > today) {
+            const approved = Array.isArray(userData.approvedCourses) ? userData.approvedCourses : [];
+            return { status:'subscribed', hasAccess:true, fullAccess:approved.includes('__ALL__'), approvedCourses:approved };
+        }
+    }
+    // 2. Free trial (only when no active subscription)
+    if (userData && userData.trialEndDate) {
+        const trialEnd = userData.trialEndDate.toDate ? userData.trialEndDate.toDate() : new Date(userData.trialEndDate);
+        if (trialEnd > today) return { status:'trial', hasAccess:true, fullAccess:true, approvedCourses:[] };
+    }
+    return { status:'expired', hasAccess:false, fullAccess:false, approvedCourses:[] };
+}
+function canViewCourse(code){
+    const acc = getAccessState();
+    if (acc.fullAccess) return true;
+    if (!code) return false;
+    return acc.approvedCourses.includes(code);
+}
+function renderAccessPill(){
+    const acc = getAccessState();
+    const pill = document.getElementById('accessPill');
+    pill.className = 'topbar-pill';
+    if (acc.status === 'admin') { pill.classList.add('admin'); pill.innerHTML = '<i class="fa-solid fa-user-shield"></i> Admin'; }
+    else if (acc.status === 'subscribed') { pill.classList.add('subscribed'); pill.innerHTML = '<i class="fa-solid fa-circle-check"></i> Subscribed'; }
+    else if (acc.status === 'trial') { pill.classList.add('trial'); pill.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Free Trial'; }
+    else { pill.classList.add('expired'); pill.innerHTML = '<i class="fa-solid fa-lock"></i> Access Expired'; }
+    renderCourseChooser(); // access state changed → paid-course list may change
+    renderList(); // re-render in case lock state matters
+}
+
+/* ============ COURSES (admin-managed `courses` collection) ============ */
+function loadCoursesLive(){
+    onSnapshot(collection(db, 'courses'), snap => {
+        coursesCache = [];
+        snap.forEach(d => coursesCache.push({ id:d.id, ...d.data() }));
+        renderCourseChooser();
+        renderList();
+    });
+}
+/* ============ COURSE CHOOSER ============
+   The student MUST pick a course before any resource is shown, and the cards
+   show ONLY courses the student is entitled to:
+   • Per-course student → only the courses in approvedCourses (what they paid for)
+   • Full access (admin / trial / __ALL__) → every course in the collection
+   There is intentionally no "All Courses" option for per-course students: the
+   whole resource list is grouped behind a chosen course, so an unpaid course
+   can never surface in any view.
+*/
+function accessibleCourses(){
+    const acc = getAccessState();
+    if (acc.fullAccess) {
+        // Admin/trial/__ALL__: every known course, plus any stray subject codes
+        const known = new Set(coursesCache.map(c => c.code));
+        const extra = new Set(resourcesCache.map(r => r.subject).filter(s => s && !known.has(s)));
+        const out = coursesCache.map(c => ({ code:c.code, name:c.name||'' }));
+        [...extra].sort().forEach(code => out.push({ code, name:'' }));
+        return out;
+    }
+    // Per-course: ONLY paid courses. Keep a paid code even if it isn't in the
+    // courses collection yet (so the student always sees what they bought).
+    const approved = acc.approvedCourses.filter(c => c !== '__ALL__');
+    const byCode = {};
+    coursesCache.forEach(c => { byCode[c.code] = c; });
+    return approved.slice().sort().map(code => ({ code, name: byCode[code] ? (byCode[code].name||'') : '' }));
+}
+function countForCourse(code){
+    const acc = getAccessState();
+    let list = resourcesCache;
+    if (!acc.fullAccess) list = list.filter(r => canViewCourse(r.subject));
+    return list.filter(r => r.subject === code).length;
+}
+function renderCourseChooser(){
+    const wrap = document.getElementById('courseChooser');
+    if (!wrap) return;
+    const acc = getAccessState();
+    const perCourse = !acc.fullAccess;
+    const list = accessibleCourses();
+
+    let html = '<div class="chooser-section">';
+    html += `<h3>${perCourse ? 'Your courses — choose one to view its ' + (RESOURCE_TYPE==='videos'?'videos':RESOURCE_TYPE==='documents'?'documents':'past papers') : 'Choose a course to view its ' + (RESOURCE_TYPE==='videos'?'videos':RESOURCE_TYPE==='documents'?'documents':'past papers')}</h3>`;
+    if (list.length === 0) {
+        html += `<div class="empty"><i class="fa-solid fa-folder-open"></i><p>${perCourse ? 'You have not paid for any course yet. Pay for a course to unlock its resources.' : 'No courses available yet.'}</p>${perCourse ? '<a href="dashboard.html#payments" class="btn btn-success btn-sm" style="margin-top:10px"><i class="fa-solid fa-credit-card"></i> Pay for a course</a>' : ''}</div>`;
+        html += '</div>';
+        wrap.innerHTML = html;
+        document.getElementById('resList').innerHTML = '';
+        return;
+    }
+    const ICON = RESOURCE_TYPE==='videos'?'fa-play':RESOURCE_TYPE==='documents'?'fa-file-lines':'fa-box-archive';
+    html += '<div class="course-grid">';
+    list.forEach(c => {
+        const n = countForCourse(c.code);
+        const active = selectedCourse === c.code ? 'active' : '';
+        const label = c.name ? `${esc(c.code)} — ${esc(c.name)}` : esc(c.code);
+        html += `<button type="button" class="course-card ${active}" onclick="onCourseSelect('${esc(c.code)}')">
+            <i class="fa-solid fa-circle-check cc-check"></i>
+            <div class="cc-icon"><i class="fa-solid ${ICON}"></i></div>
+            <div class="cc-code">${esc(c.code)}</div>
+            ${c.name ? `<div class="cc-name">${esc(c.name)}</div>` : ''}
+            <div class="cc-count">${n} ${RESOURCE_TYPE==='videos'?'video':RESOURCE_TYPE==='documents'?'document':'paper'}${n===1?'':'s'}</div>
+        </button>`;
+    });
+    html += '</div></div>';
+    wrap.innerHTML = html;
+}
+window.onCourseSelect = (code) => {
+    selectedCourse = (selectedCourse === code) ? null : code;  // toggle off if re-clicked
+    renderCourseChooser();
+    renderList();
+};
+window.onCourseBack = () => { selectedCourse = null; renderCourseChooser(); renderList(); };
+
+/* ============ RESOURCES ============ */
+function loadResourcesLive(){
+    let q;
+    try { q = query(collection(db, RESOURCE_TYPE), orderBy('order')); }
+    catch(e) { q = collection(db, RESOURCE_TYPE); }
+    onSnapshot(q, snap => {
+        resourcesCache = [];
+        snap.forEach(d => resourcesCache.push({ id:d.id, ...d.data() }));
+        renderCourseChooser();   // refresh filter so any new subject codes appear
+        renderList();
+    }, () => {
+        // orderBy failed (missing index/field) — retry without ordering
+        onSnapshot(collection(db, RESOURCE_TYPE), snap => {
+            resourcesCache = [];
+            snap.forEach(d => resourcesCache.push({ id:d.id, ...d.data() }));
+            renderCourseChooser();
+            renderList();
+        });
+    });
+}
+
+function renderList(){
+    const wrap = document.getElementById('resList');
+    const acc = getAccessState();
+    const locked = (userRole !== 'admin' && !acc.hasAccess);
+
+    if (locked) {
+        wrap.innerHTML = `<div class="locked-notice">
+            <i class="fa-solid fa-lock"></i>
+            <div>
+                <h3>${RESOURCE_TYPE==='videos'?'Videos':RESOURCE_TYPE==='documents'?'Documents':'Past Papers'} are locked</h3>
+                <p>Resources stay locked until the admin approves your payment. Submit a payment to unlock ${RESOURCE_TYPE==='videos'?'video lessons':RESOURCE_TYPE==='documents'?'reference documents':'past exam papers'}.</p>
+                <a href="dashboard.html#payments" class="btn btn-success"><i class="fa-solid fa-credit-card"></i> Subscribe Now</a>
+            </div>
+        </div>`;
+        return;
+    }
+
+    // No course chosen yet → prompt to pick one from the chooser above.
+    if (!selectedCourse) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-hand-pointer"></i><p>Select a course above to view its ${RESOURCE_TYPE==='videos'?'videos':RESOURCE_TYPE==='documents'?'documents':'past papers'}.</p></div>`;
+        return;
+    }
+
+    // Defensive: a per-course student must never see a course they didn't pay
+    // for, even if selectedCourse was somehow set to an unpaid code.
+    if (!acc.fullAccess && !canViewCourse(selectedCourse)) {
+        selectedCourse = null;
+        renderCourseChooser();
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-hand-pointer"></i><p>Select a course above to view its ${RESOURCE_TYPE==='videos'?'videos':RESOURCE_TYPE==='documents'?'documents':'past papers'}.</p></div>`;
+        return;
+    }
+
+    // Filter to the chosen course (per-course gating is already enforced by
+    // canViewCourse above, so this is just the subject match).
+    let list = resourcesCache.filter(r => r.subject === selectedCourse);
+
+    const WHAT = RESOURCE_TYPE==='videos'?'videos':RESOURCE_TYPE==='documents'?'documents':'past papers';
+    const back = `<button type="button" class="cc-back" onclick="onCourseBack()"><i class="fa-solid fa-arrow-left"></i> Back to courses</button>`;
+
+    if (list.length === 0) {
+        wrap.innerHTML = back + `<div class="empty"><i class="fa-solid fa-${RESOURCE_TYPE==='videos'?'play':RESOURCE_TYPE==='documents'?'file-lines':'box-archive'}"></i><p>No ${WHAT} available for ${esc(selectedCourse)} yet.</p></div>`;
+        return;
+    }
+
+    wrap.innerHTML = back + list.map(item => {
+        let meta = '';
+        if (RESOURCE_TYPE === 'pastpapers') {
+            meta = `<i class="fa-solid fa-calendar"></i> ${esc(item.year||'-')}`;
+        } else {
+            meta = `${item.order?`<i class="fa-solid fa-list-ol"></i> #${item.order} &nbsp;•&nbsp; `:''}<i class="fa-solid fa-link"></i> Open external`;
+        }
+        return `<div class="res-item">
+            <div class="ri-main">
+                <div class="ri-title">${esc(item.title||'Untitled')}</div>
+                <div class="ri-meta">
+                    ${item.subject?`<span class="ri-subject">${esc(item.subject)}</span>`:''}
+                    ${meta}
+                </div>
+            </div>
+            <a href="${esc(item.link||'#')}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Open</a>
+        </div>`;
+    }).join('');
+}
+
+/* ============ HELPERS ============ */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+window.toast = (msg, type='info') => {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icon = type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info';
+    t.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${msg}</span>`;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+};
+</script>
+</body>
+</html>

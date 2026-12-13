@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Engineering Hub</title>
+<meta name="theme-color" content="#0B3D91">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+    --brand:#0B3D91;
+    --brand-dark:#082f72;
+    --brand-light:#1e5fcf;
+    --accent:#ff9800;
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --text:#1a2238;
+    --muted:#6b7a99;
+    --border:#e3eaf5;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#d97706;
+    --sidebar-bg:#0f1d3a;
+    --sidebar-bg-2:#15264a;
+    --sidebar-text:#aebddd;
+    --sidebar-active:#1e5fcf;
+    --shadow-sm:0 1px 3px rgba(15,29,58,.06);
+    --shadow:0 4px 14px rgba(15,29,58,.08);
+    --shadow-lg:0 12px 30px rgba(15,29,58,.12);
+    --radius:14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:14px;
+    line-height:1.5;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+.load-gate{position:fixed;inset:0;background:linear-gradient(135deg,#0B3D91,#1e5fcf);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.load-gate.hidden{display:none}
+.load-card{background:#fff;border-radius:18px;padding:34px 30px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow-lg)}
+.load-logo{width:60px;height:60px;border-radius:15px;margin:0 auto 16px;background:linear-gradient(135deg,var(--brand),var(--brand-light));display:grid;place-items:center;color:#fff;font-size:1.6rem}
+.load-card h2{color:var(--brand);margin-bottom:6px;font-size:1.2rem}
+.load-card p{color:var(--muted);font-size:.88rem}
+.load-spinner{width:32px;height:32px;margin:14px auto 0;border:3px solid rgba(11,61,145,.2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.app-layout{display:flex;min-height:100vh}
+
+.sidebar{width:250px;background:linear-gradient(180deg,var(--sidebar-bg) 0%,var(--sidebar-bg-2) 100%);color:var(--sidebar-text);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s ease}
+.sidebar-header{padding:22px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sidebar-logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#ffb74d);display:grid;place-items:center;color:#fff;font-size:1.2rem;flex:none}
+.sidebar-brand{display:flex;flex-direction:column;line-height:1.2}
+.sidebar-brand strong{color:#fff;font-size:1rem}
+.sidebar-brand span{font-size:.72rem;opacity:.7}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 10px}
+.sidebar-nav .nav-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;padding:14px 12px 6px;opacity:.5}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:.9rem;font-weight:500;color:var(--sidebar-text);cursor:pointer;transition:.18s;margin-bottom:2px}
+.sidebar-nav a i{width:18px;text-align:center;font-size:.95rem}
+.sidebar-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.sidebar-nav a.active{background:var(--sidebar-active);color:#fff;box-shadow:0 4px 12px rgba(30,95,207,.4)}
+
+.sidebar-footer{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand-light),var(--accent));display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;flex:none}
+.sidebar-user .meta{flex:1;min-width:0}
+.sidebar-user .meta strong{display:block;color:#fff;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user .meta span{font-size:.7rem;opacity:.7}
+.sidebar-user .logout-btn{background:none;border:none;color:var(--sidebar-text);cursor:pointer;padding:6px;font-size:1rem;border-radius:6px}
+.sidebar-user .logout-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+.main-area{flex:1;margin-left:250px;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--card);padding:14px 22px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:100}
+.menu-toggle{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text);padding:6px 10px;border-radius:8px;display:none}
+.menu-toggle:hover{background:var(--bg)}
+.page-title{font-size:1.25rem;font-weight:700;color:var(--brand);flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-pill{background:var(--bg);padding:6px 12px;border-radius:20px;font-size:.78rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.topbar-pill.trial{background:#fef3c7;color:var(--warning)}
+.topbar-pill.subscribed{background:#dcfce7;color:var(--success)}
+.topbar-pill.expired{background:#fee2e2;color:var(--danger)}
+.topbar-pill.admin{background:#ede9fe;color:#7c3aed}
+
+.content{padding:22px;flex:1;max-width:1400px;width:100%;margin:0 auto}
+.section{display:none;animation:fade .25s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card-head h2{font-size:1.05rem;color:var(--brand);font-weight:700}
+.card-head .sub{font-size:.82rem;color:var(--muted);margin-top:2px}
+
+.hero-banner{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-light) 100%);color:#fff;border-radius:var(--radius);padding:24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero-banner::after{content:"";position:absolute;width:280px;height:280px;background:rgba(255,255,255,.08);border-radius:50%;top:-120px;right:-80px}
+.hero-banner h1{font-size:1.6rem;margin-bottom:6px;position:relative;z-index:1}
+.hero-banner p{opacity:.9;font-size:.92rem;position:relative;z-index:1;max-width:560px}
+.hero-banner .countdown-box{margin-top:16px;background:rgba(255,255,255,.15);backdrop-filter:blur(4px);padding:14px 18px;border-radius:11px;display:inline-flex;align-items:center;gap:14px;position:relative;z-index:1;flex-wrap:wrap}
+.hero-banner .countdown-box i{font-size:1.3rem}
+.hero-banner .countdown-box .label{font-size:.78rem;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.hero-banner .countdown-box .time{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.hero-banner .countdown-box.expired{background:rgba(220,38,38,.35)}
+
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.resource-card{background:var(--card);border-radius:var(--radius);padding:22px 16px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:.2s;border:1.5px solid transparent;position:relative}
+.resource-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--brand-light)}
+.resource-card i{font-size:2rem;color:var(--brand);margin-bottom:10px;display:block}
+.resource-card span{display:block;font-size:.95rem;font-weight:600;color:var(--text)}
+.resource-card .count{display:block;font-size:.75rem;color:var(--muted);margin-top:4px}
+.resource-card.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
+.resource-card.locked:hover{transform:none;box-shadow:var(--shadow);border-color:transparent}
+.resource-card.locked i{color:var(--muted)}
+.resource-card .lock-badge{position:absolute;top:8px;right:8px;background:var(--danger);color:#fff;width:24px;height:24px;border-radius:50%;display:none;place-items:center;font-size:.7rem}
+.resource-card.locked .lock-badge{display:grid}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;border-left:4px solid var(--brand)}
+.stat-card.green{border-left-color:var(--success)}
+.stat-card.orange{border-left-color:var(--accent)}
+.stat-card.red{border-left-color:var(--danger)}
+.stat-card.purple{border-left-color:#7c3aed}
+.stat-icon{width:42px;height:42px;border-radius:10px;background:#eef3ff;display:grid;place-items:center;color:var(--brand);font-size:1.1rem;flex:none}
+.stat-card.green .stat-icon{background:#dcfce7;color:var(--success)}
+.stat-card.orange .stat-icon{background:#fef3c7;color:var(--accent)}
+.stat-card.red .stat-icon{background:#fee2e2;color:var(--danger)}
+.stat-card.purple .stat-icon{background:#ede9fe;color:#7c3aed}
+.stat-meta{flex:1;min-width:0}
+.stat-meta .num{font-size:1.4rem;font-weight:700;color:var(--text);line-height:1.1}
+.stat-meta .label{font-size:.76rem;color:var(--muted);margin-top:2px}
+
+.btn{padding:9px 14px;border:none;border-radius:9px;font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:#e68900}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field{margin-bottom:0}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:.88rem;background:#fbfdff;outline:none;font-family:inherit;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand-light);background:#fff;box-shadow:0 0 0 3px rgba(30,95,207,.1)}
+.field textarea{resize:vertical;min-height:80px}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,29,58,.5);backdrop-filter:blur(3px);align-items:flex-start;justify-content:center;padding:30px 16px;z-index:500;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal-card{background:var(--card);border-radius:16px;max-width:560px;width:100%;box-shadow:var(--shadow-lg);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{color:var(--brand);font-size:1.05rem}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:8px}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-body{padding:22px}
+.modal-body .field{margin-bottom:14px}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--text);color:#fff;padding:12px 16px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:slideIn .25s ease;max-width:340px}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+.toast.info{background:var(--brand-light)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty i{font-size:2.4rem;opacity:.4;margin-bottom:10px;display:block}
+.empty p{font-size:.9rem}
+
+.locked-notice{background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius);padding:18px;margin-bottom:18px;display:flex;gap:14px;align-items:flex-start}
+.locked-notice i{font-size:1.6rem;color:var(--danger);flex:none;margin-top:2px}
+.locked-notice h3{color:var(--danger);font-size:1rem;margin-bottom:4px}
+.locked-notice p{font-size:.85rem;color:var(--text);margin-bottom:10px}
+.locked-notice .btn{margin-top:4px}
+
+.pay-info-card{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:var(--radius);padding:18px;margin-bottom:14px;border-left:4px solid var(--accent)}
+.pay-info-card h3{color:var(--warning);font-size:.95rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.pay-info-card p{font-size:.85rem;color:#78350f;line-height:1.5}
+
+.payment-method{background:#fbfdff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.payment-method .pm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.payment-method .pm-name{font-weight:700;color:var(--brand);display:flex;align-items:center;gap:8px}
+.payment-method .pm-detail{font-size:.82rem;color:var(--muted);margin-top:6px;font-family:monospace;word-break:break-all}
+
+.my-payment{background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px}
+.my-payment .mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sidebar-backdrop.show{display:block}
+
+.announce-item{background:#fbfdff;border:1px solid var(--border);border-left:4px solid var(--brand-light);border-radius:10px;padding:14px;margin-bottom:10px}
+.announce-item .ai-title{font-weight:700;color:var(--brand);margin-bottom:4px}
+.announce-item .ai-meta{font-size:.76rem;color:var(--muted);margin-bottom:6px}
+.announce-item .ai-msg{font-size:.85rem;color:var(--text);line-height:1.5}
+
+@media (max-width:900px){.form-grid{grid-template-columns:1fr}}
+@media (max-width:768px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main-area{margin-left:0}
+    .menu-toggle{display:block}
+    .content{padding:16px}
+    .hero-banner h1{font-size:1.3rem}
+    .topbar-pill{display:none}
+}
+@media (max-width:480px){
+    .stat-grid{grid-template-columns:1fr}
+    .card{padding:16px}
+    .modal-foot{flex-direction:column-reverse}
+    .modal-foot .btn{width:100%;justify-content:center}
+    .hero-banner .countdown-box{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="load-gate" id="loadGate" style="background:var(--bg)">
+    <div class="load-card" style="box-shadow:none;background:transparent">
+        <div class="load-spinner"></div>
+    </div>
+</div>
+
+<div class="app-layout" id="appLayout" style="display:none">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="sidebar-brand">
+                <strong>Engineering Hub</strong>
+                <span id="brandRole">Student Portal</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <a class="active" data-section="home"><i class="fa-solid fa-house"></i> Home</a>
+            <a data-section="resources"><i class="fa-solid fa-folder-tree"></i> Resources</a>
+            <a href="videos.html" style="padding-left:34px"><i class="fa-solid fa-play"></i> Videos</a>
+            <a href="documents.html" style="padding-left:34px"><i class="fa-solid fa-file-lines"></i> Documents</a>
+            <a href="pastpapers.html" style="padding-left:34px"><i class="fa-solid fa-box-archive"></i> Past Papers</a>
+            <a data-section="payments"><i class="fa-solid fa-credit-card"></i> Subscription & Payments</a>
+            <a data-section="announcements"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+            <a id="adminLink" data-section="admin" style="display:none"><i class="fa-solid fa-user-shield"></i> Admin Console</a>
+
+            <div class="nav-label">Tools</div>
+            <a href="ca_calculator.html"><i class="fa-solid fa-calculator"></i> CA Calculator</a>
+            <a href="motivation.html"><i class="fa-solid fa-lightbulb"></i> Motivation</a>
+            <a href="about.html"><i class="fa-solid fa-phone"></i> Contact Us</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="avatar" id="userAvatar">U</div>
+                <div class="meta">
+                    <strong id="userName">User</strong>
+                    <span id="userEmail">user@hub</span>
+                </div>
+                <button class="logout-btn" title="Sign out" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button class="menu-toggle" onclick="openSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="page-title" id="pageTitle">Home</h1>
+            <div class="topbar-right">
+                <span class="topbar-pill" id="accessPill"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading</span>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <section class="section active" id="section-home">
+                <div class="hero-banner" id="heroBanner">
+                    <h1 id="heroTitle">Welcome back!</h1>
+                    <p id="heroMsg">Pick up where you left off — your learning resources are ready.</p>
+                    <div class="countdown-box" id="countdownBox" style="display:none">
+                        <i class="fa-solid fa-clock"></i>
+                        <div>
+                            <div class="label" id="countdownLabel">Access expires in</div>
+                            <div class="time" id="countdownTime">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lockedNotice"></div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div><h2>Your Resources</h2><div class="sub">Tap any card to open. Locked items require an active subscription.</div></div>
+                    </div>
+                    <div class="resource-grid" id="resourceGrid">
+                        <div class="resource-card" id="card-videos" onclick="openResource('videos')">
+                            <div class="lock-badge"><i class="fa-solid fa-lock"></i></div>
+                            <i class="fa-solid fa-play"></i><span>Videos</span><span class="count" id="cnt-videos">0 items</span>
+                        </div>
+                        <div class="resource-card" id="card-documents" onclick="openResource('documents')">
+                            <div class="lock-badge"><i class="fa-solid fa-lock"></i></div>
+                            <i class="fa-solid fa-file-lines"></i><span>Documents</span><span class="count" id="cnt-documents">0 items</span>
+                        </div>
+                        <div class="resource-card" id="card-pastpapers" onclick="openResource('pastpapers')">
+                            <div class="lock-badge"><i class="fa-solid fa-lock"></i></div>
+                            <i class="fa-solid fa-box-archive"></i><span>Past Papers</span><span class="count" id="cnt-pastpapers">0 items</span>
+                        </div>
+                        <div class="resource-card" id="card-tasks" onclick="openResource('tasks')">
+                            <div class="lock-badge"><i class="fa-solid fa-lock"></i></div>
+                            <i class="fa-solid fa-list-check"></i><span>Tasks</span><span class="count" id="cnt-tasks">0 items</span>
+                        </div>
+                        <div class="resource-card" id="card-quizzes" onclick="openResource('quizzes')">
+                            <div class="lock-badge"><i class="fa-solid fa-lock"></i></div>
+                            <i class="fa-solid fa-circle-question"></i><span>Quizzes</span><span class="count" id="cnt-quizzes">0 quizzes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div><h2>Recent Announcements</h2><div class="sub">Latest notices from the admin team</div></div>
+                        <button class="btn btn-outline btn-sm" onclick="goSection('announcements')">View all <i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                    <div id="homeAnnouncements"><div class="empty"><i class="fa-solid fa-bullhorn"></i><p>Loading...</p></div></div>
+                </div>
+            </section>
+
+            <section class="section" id="section-resources">
+                <div id="resTabs" style="display:flex;gap:6px;background:var(--card);padding:6px;border-radius:11px;box-shadow:var(--shadow-sm);margin-bottom:16px;overflow-x:auto"></div>
+
+                <div id="lockedNoticeRes"></div>
+
+                <div class="card">
+                    <div class="card-head"><div><h2 id="resTitle">Videos</h2><div class="sub" id="resSub">Available video lessons</div></div></div>
+                    <div id="resList"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+            </section>
+
+            <section class="section" id="section-payments">
+                <div class="stat-grid">
+                    <div class="stat-card" id="accStatusCard">
+                        <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="stat-meta"><div class="num" id="accStatusText">—</div><div class="label">Access Status</div></div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="stat-meta"><div class="num" id="accEndText">—</div><div class="label">Access Valid Until</div></div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-meta"><div class="num" id="payStatusText">—</div><div class="label">Last Payment</div></div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+                        <div class="stat-meta"><div class="num" id="courseCountText">—</div><div class="label">Courses Available</div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div><h2>Submit a Payment</h2><div class="sub">Pay via one of the mobile money methods below, then submit the transaction ID as proof. The admin will review and approve your subscription.</div></div></div>
+
+                    <div class="pay-info-card">
+                        <h3><i class="fa-solid fa-circle-info"></i> How it works</h3>
+                        <p>1. Tick the courses you are paying for — the total updates automatically. 2. Send that total to one of the mobile money numbers below. 3. Copy the <strong>transaction ID</strong> from your confirmation SMS. 4. Submit it here. 5. Once the admin approves, your subscription is activated for <strong id="subDaysInfo">30 days</strong>.</p>
+                    </div>
+
+                    <h3 style="color:var(--brand);font-size:.95rem;margin-bottom:10px"><i class="fa-solid fa-wallet"></i> Mobile Money Methods</h3>
+                    <div id="payMethods"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+
+                    <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:18px">
+                        <h3 style="color:var(--brand);font-size:.95rem;margin-bottom:12px"><i class="fa-solid fa-list-check"></i> Select Courses You Are Paying For</h3>
+                        <div id="courseList" style="display:flex;flex-direction:column;gap:8px"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading courses...</p></div></div>
+
+                        <div style="margin-top:14px;background:#eef3ff;border:1.5px solid var(--brand-light);border-radius:11px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                            <div style="font-weight:700;color:var(--brand)">Total Amount Due</div>
+                            <div style="font-size:1.5rem;font-weight:700;color:var(--brand)" id="totalDue">K0</div>
+                        </div>
+
+                        <h3 style="color:var(--brand);font-size:.95rem;margin:18px 0 12px"><i class="fa-solid fa-paper-plane"></i> Submit Your Proof of Payment</h3>
+                        <div class="form-grid">
+                            <div class="field full" style="display:none">
+                                <label>Amount Paid (ZMW)</label>
+                                <input type="number" id="payAmount" min="0" value="0">
+                            </div>
+                            <div class="field">
+                                <label>Payment Method Used</label>
+                                <select id="payMethod"><option value="">Select method</option></select>
+                            </div>
+                            <div class="field">
+                                <label>Transaction ID <span style="color:var(--danger)">*</span></label>
+                                <input type="text" id="payTxnId" placeholder="e.g. MP230101.1234.A56789">
+                            </div>
+                            <div class="field full">
+                                <label>Note (optional)</label>
+                                <input type="text" id="payNote" placeholder="Anything the admin should know">
+                            </div>
+                        </div>
+                        <div style="margin-top:14px">
+                            <button class="btn btn-primary" onclick="submitPayment()"><i class="fa-solid fa-paper-plane"></i> Submit Payment</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div><h2>My Payment History</h2><div class="sub">All payments you've submitted</div></div></div>
+                    <div id="myPayments"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+            </section>
+
+            <section class="section" id="section-announcements">
+                <div class="card">
+                    <div class="card-head"><div><h2>Announcements</h2><div class="sub">Notices from the admin team</div></div></div>
+                    <div id="announcementsList"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="modalTitle">Modal</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot" id="modalFoot"></div>
+    </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import {
+    getAuth, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import {
+    getFirestore, collection, doc, getDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCvL_D8wRVC3hS0mEvTt2J_D-LG7wFFpx0",
+    authDomain: "environmentalgpt-4974a.firebaseapp.com",
+    projectId: "environmentalgpt-4974a",
+    storageBucket: "environmentalgpt-4974a.firebasestorage.app",
+    messagingSenderId: "947094029861",
+    appId: "1:947094029861:web:ffa5c1ad4abff06d6e21cc",
+    measurementId: "G-36T3Y37DS4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUserUid = null;
+let currentUserEmail = null;
+let currentUserName = 'User';
+let userRole = 'student';
+let userData = null;
+let settingsCache = { trialDays:7, subscriptionDays:30, maintenanceMode:false };
+
+let myPaymentsCache = [];
+let announcementsCache = [];
+let quizzesCache = [];
+const resourcesCache = { videos:[], documents:[], pastpapers:[], tasks:[] };
+
+// Admin-managed payment configuration (Firestore collections: payMethods, courses)
+let payMethodsCache = [];   // { id, name, number, accountName }
+let coursesCache = [];      // { id, code, name, price }
+
+let currentResTab = 'videos';
+let countdownInterval = null;
+
+/* Build resource tabs dynamically (so we can style active state cleanly) */
+const RES_TAB_DEFS = [
+    { id:'videos',    icon:'fa-play',           label:'Videos' },
+    { id:'documents', icon:'fa-file-lines',     label:'Documents' },
+    { id:'pastpapers',icon:'fa-box-archive',    label:'Past Papers' },
+    { id:'tasks',     icon:'fa-list-check',     label:'Tasks' },
+    { id:'quizzes',   icon:'fa-circle-question',label:'Quizzes' }
+];
+function buildResTabs(){
+    const wrap = document.getElementById('resTabs');
+    wrap.innerHTML = RES_TAB_DEFS.map((t,i) => `
+        <button data-rtab="${t.id}" style="padding:8px 16px;border:none;background:${i===0?'var(--brand)':'transparent'};cursor:pointer;font-size:.85rem;font-weight:600;color:${i===0?'#fff':'var(--muted)'};border-radius:8px;white-space:nowrap;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid ${t.icon}"></i> ${t.label}
+        </button>`).join('');
+    wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            wrap.querySelectorAll('button').forEach(b => { b.style.background='transparent'; b.style.color='var(--muted)'; });
+            btn.style.background = 'var(--brand)'; btn.style.color = '#fff';
+            currentResTab = btn.dataset.rtab;
+            renderResList();
+        });
+    });
+}
+
+/* ============ AUTH ============ */
+onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = "login.html"; return; }
+    currentUserUid = user.uid;
+    currentUserEmail = user.email || "user@hub";
+    currentUserName = user.displayName || (user.email ? user.email.split('@')[0] : "User");
+
+    await loadSettingsIntoCache();
+
+    try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+            userData = snap.data();
+            userRole = userData.role || 'student';
+            if (userData.name) currentUserName = userData.name;
+        } else {
+            userData = { role:'student' };
+        }
+    } catch(e){
+        userData = { role:'student' };
+    }
+
+    if (userData.disabled) {
+        // Silently sign out and redirect — no message shown
+        try { await signOut(auth); } catch(e){}
+        window.location.replace('login.html');
+        return;
+    }
+
+    if (userRole !== 'admin' && settingsCache.maintenanceMode) {
+        // Maintenance mode — silently hold on the blank loader
+        return;
+    }
+
+    document.getElementById('userName').textContent = currentUserName;
+    document.getElementById('userEmail').textContent = currentUserEmail;
+    document.getElementById('userAvatar').textContent = (currentUserName[0]||'U').toUpperCase();
+
+    if (userRole === 'admin') {
+        document.getElementById('adminLink').style.display = 'flex';
+        document.getElementById('brandRole').textContent = 'Admin View';
+    }
+
+    document.getElementById('loadGate').classList.add('hidden');
+    document.getElementById('appLayout').style.display = 'flex';
+
+    buildResTabs();
+    initEverything();
+});
+
+window.doLogout = async () => {
+    try { await signOut(auth); } catch(e){}
+    window.location.href = 'login.html';
+};
+
+/* ============ NAVIGATION ============ */
+document.querySelectorAll('.sidebar-nav a[data-section]').forEach(a => {
+    a.addEventListener('click', () => {
+        const sec = a.dataset.section;
+        if (sec === 'admin') { window.location.href = 'admin.html'; return; }
+        goSection(sec);
+    });
+});
+window.goSection = (sec) => {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-'+sec).classList.add('active');
+    document.querySelectorAll('.sidebar-nav a[data-section]').forEach(a => a.classList.toggle('active', a.dataset.section === sec));
+    const titles = { home:'Home', resources:'Resources', payments:'Subscription & Payments', announcements:'Announcements' };
+    document.getElementById('pageTitle').textContent = titles[sec] || 'Dashboard';
+    closeSidebar();
+};
+window.openSidebar = () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').classList.add('show'); };
+window.closeSidebar = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('show'); };
+
+/* ============ TOAST + MODAL ============ */
+window.toast = (msg, type='info') => {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icon = type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info';
+    t.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${msg}</span>`;
+    wrap.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(20px)'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 3500);
+};
+window.openModal = (title, bodyHTML, footHTML='') => {
+    document.getElementById('modalTitle').innerHTML = title;
+    document.getElementById('modalBody').innerHTML = bodyHTML;
+    document.getElementById('modalFoot').innerHTML = footHTML;
+    document.getElementById('modalOverlay').classList.add('show');
+};
+window.closeModal = () => { document.getElementById('modalOverlay').classList.remove('show'); };
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{ if (e.target.id === 'modalOverlay') closeModal(); });
+
+/* ============ ACCESS LOGIC ============
+   POLICY: Per-course access control. SUBSCRIPTION WINS OVER TRIAL.
+   A student who has paid for a course must NEVER be unlocked by a leftover
+   free-trial date (that would give them every course for free). So:
+   • Admin → full access to every course.
+   • Active subscription (active subscriptionEnd) → access ONLY to the courses
+     the student paid for (approvedCourses). '__ALL__' = every course (manual
+     grant). A leftover trialEndDate is IGNORED here.
+   • Else, an active free-trial (trialEndDate in the future) → full access to
+     every course for the trial duration (only happens when the admin set
+     accessMode='trial' at signup, before any payment).
+   • Otherwise → fully locked.
+*/
+function getAccessState(){
+    if (userRole === 'admin') return { status:'admin', label:'Admin', endDate:null, daysLeft:null, hasAccess:true, fullAccess:true, approvedCourses:[] };
+    const today = new Date();
+    // 1. Subscription wins: once a student has paid, their per-course access
+    //    applies regardless of any leftover trialEndDate.
+    if (userData && userData.subscriptionEnd) {
+        const subEnd = userData.subscriptionEnd.toDate ? userData.subscriptionEnd.toDate() : new Date(userData.subscriptionEnd);
+        if (subEnd > today) {
+            const days = Math.ceil((subEnd - today)/(1000*60*60*24));
+            const approved = Array.isArray(userData.approvedCourses) ? userData.approvedCourses : [];
+            const fullAccess = approved.includes('__ALL__');
+            return { status:'subscribed', label:'Subscribed', endDate:subEnd, daysLeft:days, hasAccess:true, fullAccess, approvedCourses:approved };
+        }
+    }
+    // 2. Free trial (only when no active subscription). Happens only when the
+    //    admin set accessMode='trial' at signup, before any payment is approved.
+    if (userData && userData.trialEndDate) {
+        const trialEnd = userData.trialEndDate.toDate ? userData.trialEndDate.toDate() : new Date(userData.trialEndDate);
+        if (trialEnd > today) {
+            const days = Math.ceil((trialEnd - today)/(1000*60*60*24));
+            return { status:'trial', label:'On Trial', endDate:trialEnd, daysLeft:days, hasAccess:true, fullAccess:true, approvedCourses:[] };
+        }
+    }
+    // 3. No active subscription or trial → fully restricted
+    return { status:'expired', label:'Not Subscribed', endDate:null, daysLeft:0, hasAccess:false, fullAccess:false, approvedCourses:[] };
+}
+
+// Returns true if the student may view a resource whose subject is `code`.
+// Admin/trial/fullAccess → always. Otherwise the code must be in approvedCourses.
+function canViewCourse(code){
+    const acc = getAccessState();
+    if (acc.fullAccess) return true;
+    if (!code) return false;
+    return acc.approvedCourses.includes(code);
+}
+
+function renderAccessUI(){
+    const acc = getAccessState();
+    const pill = document.getElementById('accessPill');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroMsg = document.getElementById('heroMsg');
+    const countdownBox = document.getElementById('countdownBox');
+    const card = document.getElementById('accStatusCard');
+
+    pill.className = 'topbar-pill';
+    if (acc.status === 'admin') {
+        pill.classList.add('admin');
+        pill.innerHTML = '<i class="fa-solid fa-user-shield"></i> Admin';
+        heroTitle.textContent = `Welcome, ${currentUserName}`;
+        heroMsg.textContent = 'You have admin access. All resources are unlocked. Use the Admin Console link in the menu to manage the platform.';
+        countdownBox.style.display = 'none';
+        document.getElementById('accStatusText').textContent = 'Admin';
+        document.getElementById('accEndText').textContent = 'Unlimited';
+        card.classList.remove('red','orange','green');
+        card.classList.add('purple');
+    } else if (acc.status === 'subscribed') {
+        pill.classList.add('subscribed');
+        pill.innerHTML = `<i class="fa-solid fa-circle-check"></i> Subscribed`;
+        heroTitle.textContent = `Welcome back, ${currentUserName}!`;
+        heroMsg.textContent = 'Your subscription is active. Enjoy full access to all resources.';
+        startCountdown(acc.endDate, 'Subscription expires in');
+        document.getElementById('accStatusText').textContent = 'Subscribed';
+        document.getElementById('accEndText').textContent = acc.endDate.toLocaleDateString();
+        card.classList.remove('red','orange','purple');
+        card.classList.add('green');
+    } else if (acc.status === 'trial') {
+        // Reserved for an admin-granted manual trial. No longer the default on
+        // signup; shown only if an admin explicitly sets a future trialEndDate.
+        pill.classList.add('trial');
+        pill.innerHTML = `<i class="fa-solid fa-hourglass-half"></i> Trial`;
+        heroTitle.textContent = `Welcome, ${currentUserName}!`;
+        heroMsg.textContent = "You're on a trial. Subscribe now to keep access after it ends.";
+        startCountdown(acc.endDate, 'Trial expires in');
+        document.getElementById('accStatusText').textContent = 'On Trial';
+        document.getElementById('accEndText').textContent = acc.endDate.toLocaleDateString();
+        card.classList.remove('red','green','purple');
+        card.classList.add('orange');
+    } else {
+        pill.classList.add('expired');
+        pill.innerHTML = `<i class="fa-solid fa-lock"></i> Not Subscribed`;
+        heroTitle.textContent = `Hi ${currentUserName},`;
+        heroMsg.textContent = 'Resources are locked until your subscription is approved. Submit a payment to unlock videos, documents, past papers, tasks and quizzes.';
+        countdownBox.style.display = 'none';
+        document.getElementById('accStatusText').textContent = 'Not Subscribed';
+        document.getElementById('accEndText').textContent = acc.endDate ? acc.endDate.toLocaleDateString() : '—';
+        card.classList.remove('green','orange','purple');
+        card.classList.add('red');
+    }
+
+    document.getElementById('subDaysInfo').textContent = (settingsCache.subscriptionDays || 30) + ' days';
+
+    const lockable = ['videos','documents','pastpapers','tasks','quizzes'];
+    lockable.forEach(r => {
+        const el = document.getElementById('card-'+r);
+        if (!el) return;
+        if (userRole === 'admin' || acc.hasAccess) el.classList.remove('locked');
+        else el.classList.add('locked');
+    });
+
+    let noticeHTML = '';
+    if (userRole !== 'admin' && !acc.hasAccess) {
+        noticeHTML = `
+        <div class="locked-notice">
+            <i class="fa-solid fa-lock"></i>
+            <div>
+                <h3>Resources are locked</h3>
+                <p>Videos, documents, past papers, tasks and quizzes stay locked until the admin approves your payment. Submit a payment to request access.</p>
+                <button class="btn btn-success" onclick="goSection('payments')"><i class="fa-solid fa-credit-card"></i> Subscribe Now</button>
+            </div>
+        </div>`;
+    } else if (userRole !== 'admin' && acc.hasAccess && !acc.fullAccess) {
+        // Subscribed with per-course access: tell them which courses are unlocked.
+        const codes = acc.approvedCourses.filter(c => c !== '__ALL__');
+        noticeHTML = `
+        <div class="locked-notice" style="background:#eff6ff;border-color:#bfdbfe">
+            <i class="fa-solid fa-circle-check" style="color:var(--success)"></i>
+            <div>
+                <h3 style="color:var(--brand)">Per-course access is active</h3>
+                <p>You can view resources only for the courses you've paid for${codes.length ? (': <strong>' + codes.map(esc).join(', ') + '</strong>') : ''}. Pay for more courses to unlock them.</p>
+                <button class="btn btn-primary" onclick="goSection('payments')"><i class="fa-solid fa-plus"></i> Pay for more courses</button>
+            </div>
+        </div>`;
+    }
+    document.getElementById('lockedNotice').innerHTML = noticeHTML;
+    document.getElementById('lockedNoticeRes').innerHTML = noticeHTML;
+}
+
+function startCountdown(endDate, label){
+    if (userRole === 'admin') return;
+    const box = document.getElementById('countdownBox');
+    const labelEl = document.getElementById('countdownLabel');
+    const timeEl = document.getElementById('countdownTime');
+    box.style.display = 'inline-flex';
+    box.classList.remove('expired');
+    labelEl.textContent = label;
+    if (countdownInterval) clearInterval(countdownInterval);
+    const tick = () => {
+        const now = new Date();
+        const diff = endDate - now;
+        if (diff <= 0) {
+            timeEl.textContent = 'Expired';
+            box.classList.add('expired');
+            clearInterval(countdownInterval);
+            return;
+        }
+        const d = Math.floor(diff/(1000*60*60*24));
+        const h = Math.floor(diff/(1000*60*60)%24);
+        const m = Math.floor(diff/(1000*60)%60);
+        const s = Math.floor(diff/1000%60);
+        timeEl.textContent = `${d}d ${h}h ${m}m ${s}s`;
+    };
+    tick();
+    countdownInterval = setInterval(tick, 1000);
+}
+
+/* ============ INIT ============ */
+function initEverything(){
+    renderAccessUI();
+    // Listen to the student's OWN user doc so access state updates live when
+    // the admin approves a payment (sets subscriptionEnd) — no reload needed.
+    if (currentUserUid) {
+        onSnapshot(doc(db, 'users', currentUserUid), snap => {
+            if (snap.exists()) {
+                userData = snap.data();
+                renderAccessUI();
+                renderResList();
+            }
+        });
+    }
+    loadResourcesLive('videos');
+    loadResourcesLive('documents');
+    loadResourcesLive('pastpapers');
+    loadResourcesLive('tasks');
+    loadQuizzesLive();
+    loadMyPaymentsLive();
+    loadAnnouncementsLive();
+    loadMethodsLive();
+    loadCoursesLive();
+}
+
+/* ============ RESOURCES ============ */
+function loadResourcesLive(col){
+    onSnapshot(query(collection(db, col), orderBy('order')), snap => {
+        resourcesCache[col] = [];
+        snap.forEach(d => resourcesCache[col].push({ id:d.id, ...d.data() }));
+        updateResourceCounts();
+        renderResList();
+    }, () => {
+        onSnapshot(collection(db, col), snap => {
+            resourcesCache[col] = [];
+            snap.forEach(d => resourcesCache[col].push({ id:d.id, ...d.data() }));
+            updateResourceCounts();
+            renderResList();
+        });
+    });
+}
+function loadQuizzesLive(){
+    onSnapshot(collection(db, 'quizzes'), snap => {
+        quizzesCache = [];
+        snap.forEach(d => quizzesCache.push({ id:d.id, ...d.data() }));
+        quizzesCache.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+        updateResourceCounts();
+        renderResList();
+    });
+}
+function updateResourceCounts(){
+    const set = (id, n, label) => { const el = document.getElementById(id); if (el) el.textContent = `${n} ${label}`; };
+    set('cnt-videos', resourcesCache.videos.length, 'items');
+    set('cnt-documents', resourcesCache.documents.length, 'items');
+    set('cnt-pastpapers', resourcesCache.pastpapers.length, 'items');
+    set('cnt-tasks', resourcesCache.tasks.length, 'items');
+    set('cnt-quizzes', quizzesCache.length, 'quizzes');
+}
+
+window.openResource = (type) => {
+    goSection('resources');
+    const btn = document.querySelector(`#resTabs button[data-rtab="${type}"]`);
+    if (btn) btn.click();
+};
+
+function renderResList(){
+    const wrap = document.getElementById('resList');
+    const titleEl = document.getElementById('resTitle');
+    const subEl = document.getElementById('resSub');
+    const titles = { videos:['Videos','Available video lessons'], documents:['Documents','Reference documents and notes'], pastpapers:['Past Papers','Previous exam papers'], tasks:['Tasks','Assignments and tasks'], quizzes:['Quizzes','Test your knowledge'] };
+    titleEl.textContent = titles[currentResTab][0];
+    subEl.textContent = titles[currentResTab][1];
+
+    const acc = getAccessState();
+    const locked = (userRole !== 'admin' && !acc.hasAccess);
+    // Per-course access: a subscribed (non-trial) student only sees resources
+    // whose subject is in their approvedCourses. Trial/admin/fullAccess see all.
+    const perCourse = !acc.fullAccess;
+
+    if (currentResTab === 'quizzes') {
+        if (locked) { wrap.innerHTML = lockedMessage('quizzes'); return; }
+        let quizzes = quizzesCache;
+        if (perCourse) quizzes = quizzes.filter(q => canViewCourse(q.subject));
+        if (quizzes.length === 0) { wrap.innerHTML = emptyMsg(perCourse ? 'No quizzes available for your approved courses yet.' : 'No quizzes available yet.'); return; }
+        wrap.innerHTML = quizzes.map(q => `
+            <div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div>
+                    <div style="font-weight:700;color:var(--brand)">${esc(q.title||'')}</div>
+                    <div style="font-size:.82rem;color:var(--muted);margin-top:3px">
+                        <i class="fa-solid fa-book"></i> ${esc(q.subject||'N/A')} &nbsp;•&nbsp;
+                        <i class="fa-solid fa-clock"></i> ${q.timeMinutes||0} min &nbsp;•&nbsp;
+                        <i class="fa-solid fa-list-ol"></i> ${q.questions?.length||0} questions
+                    </div>
+                </div>
+                <a href="quiz.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-play"></i> Start Quiz</a>
+            </div>`).join('');
+        return;
+    }
+
+    let list = resourcesCache[currentResTab] || [];
+    if (perCourse) list = list.filter(item => canViewCourse(item.subject));
+    if (locked) { wrap.innerHTML = lockedMessage(titles[currentResTab][0].toLowerCase()); return; }
+    if (list.length === 0) {
+        const why = perCourse ? ' for your approved courses' : '';
+        wrap.innerHTML = emptyMsg(`No ${titles[currentResTab][0].toLowerCase()} available${why} yet.`); return;
+    }
+    wrap.innerHTML = list.map(item => {
+        let cells = '';
+        if (currentResTab === 'videos' || currentResTab === 'documents') {
+            cells = `<div style="font-weight:600;color:var(--text)">${esc(item.title||'')}</div>
+                <div style="font-size:.78rem;color:var(--muted);margin-top:3px"><i class="fa-solid fa-tag"></i> ${esc(item.subject||'-')}${item.order?' &nbsp;•&nbsp; <i class="fa-solid fa-list-ol"></i> #'+item.order:''}</div>`;
+        } else if (currentResTab === 'pastpapers') {
+            cells = `<div style="font-weight:600;color:var(--text)">${esc(item.title||'')}</div>
+                <div style="font-size:.78rem;color:var(--muted);margin-top:3px"><i class="fa-solid fa-tag"></i> ${esc(item.subject||'-')} &nbsp;•&nbsp; <i class="fa-solid fa-calendar"></i> ${esc(item.year||'-')}</div>`;
+        } else if (currentResTab === 'tasks') {
+            const due = item.dueDate ? (item.dueDate.toDate ? item.dueDate.toDate() : new Date(item.dueDate)) : null;
+            cells = `<div style="font-weight:600;color:var(--text)">${esc(item.title||'')}</div>
+                <div style="font-size:.82rem;color:var(--muted);margin-top:3px">${esc(item.description||'')}</div>
+                ${due?`<div style="font-size:.76rem;color:var(--warning);margin-top:3px"><i class="fa-solid fa-calendar"></i> Due ${due.toLocaleDateString()}</div>`:''}`;
+        }
+        return `<div style="background:#fbfdff;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="flex:1;min-width:200px">${cells}</div>
+            <a href="${esc(item.link||'#')}" target="_blank" class="btn btn-primary btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Open</a>
+        </div>`;
+    }).join('');
+}
+
+function lockedMessage(name){
+    return `<div class="locked-notice">
+        <i class="fa-solid fa-lock"></i>
+        <div>
+            <h3>${name.charAt(0).toUpperCase()+name.slice(1)} are locked</h3>
+            <p>Subscribe to unlock ${name} and all other resources.</p>
+            <button class="btn btn-success" onclick="goSection('payments')"><i class="fa-solid fa-credit-card"></i> Subscribe Now</button>
+        </div>
+    </div>`;
+}
+function emptyMsg(msg){ return `<div class="empty"><i class="fa-solid fa-inbox"></i><p>${msg}</p></div>`; }
+
+/* ============ PAYMENTS ============ */
+async function loadSettingsIntoCache(){
+    try {
+        const snap = await getDoc(doc(db, 'settings', 'general'));
+        if (snap.exists()) {
+            const d = snap.data();
+            settingsCache = {
+                trialDays: d.trialDays ?? 7,
+                subscriptionDays: d.subscriptionDays ?? 30,
+                maintenanceMode: !!d.maintenanceMode,
+                supportWhatsapp: d.supportWhatsapp || ''
+            };
+            const si = document.getElementById('subDaysInfo');
+            if (si) si.textContent = (settingsCache.subscriptionDays || 30) + ' days';
+        }
+    } catch(e){}
+}
+
+// Admin-managed mobile money methods (Firestore collection: payMethods)
+function loadMethodsLive(){
+    onSnapshot(collection(db, 'payMethods'), snap => {
+        payMethodsCache = [];
+        snap.forEach(d => payMethodsCache.push({ id:d.id, ...d.data() }));
+        renderPayMethods();
+    });
+}
+
+// Admin-managed courses + prices (Firestore collection: courses)
+function loadCoursesLive(){
+    onSnapshot(collection(db, 'courses'), snap => {
+        coursesCache = [];
+        snap.forEach(d => coursesCache.push({ id:d.id, ...d.data() }));
+        renderCourses();
+    });
+}
+
+function renderPayMethods(){
+    const wrap = document.getElementById('payMethods');
+    if (!wrap) return;
+    if (payMethodsCache.length === 0) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-mobile-screen"></i><p>No payment methods configured yet. Please contact the administrator.</p></div>`;
+    } else {
+        wrap.innerHTML = payMethodsCache.map(m => `
+            <div class="payment-method">
+                <div class="pm-head">
+                    <div class="pm-name"><i class="fa-solid fa-mobile-screen"></i> ${esc(m.name||'')}</div>
+                    <span class="status-tag active">Available</span>
+                </div>
+                <div class="pm-detail">
+                    <i class="fa-solid fa-phone"></i> Number: <strong>${esc(m.number||'-')}</strong>
+                    ${m.accountName?` &nbsp;•&nbsp; <i class="fa-solid fa-user"></i> ${esc(m.accountName)}`:''}
+                </div>
+            </div>`).join('');
+    }
+    const sel = document.getElementById('payMethod');
+    if (sel) sel.innerHTML = '<option value="">Select method</option>' + payMethodsCache.map(m => `<option value="${esc(m.name||'')}">${esc(m.name||'')}</option>`).join('');
+}
+
+function renderCourses(){
+    const wrap = document.getElementById('courseList');
+    const countEl = document.getElementById('courseCountText');
+    if (countEl) countEl.textContent = coursesCache.length;
+    if (!wrap) return;
+    if (coursesCache.length === 0) {
+        wrap.innerHTML = `<div class="empty"><i class="fa-solid fa-book"></i><p>No courses have been priced yet. Please contact the administrator.</p></div>`;
+        recalcTotal();
+        return;
+    }
+    wrap.innerHTML = coursesCache.map((c,i) => `
+        <label style="display:flex;align-items:center;gap:12px;background:#fbfdff;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.15s" onmouseover="this.style.borderColor='var(--brand-light)'" onmouseout="this.style.borderColor='var(--border)'">
+            <input type="checkbox" class="course-chk" data-price="${c.price||0}" data-code="${esc(c.code||'')}" data-name="${esc(c.name||'')}" data-id="${c.id||''}" onchange="recalcTotal()" style="width:18px;height:18px;cursor:pointer;accent-color:var(--brand)">
+            <div style="flex:1;min-width:0">
+                <div style="font-weight:700;color:var(--text)">${esc(c.code||'')}${c.name?` <span style="color:var(--muted);font-weight:500">— ${esc(c.name)}</span>`:''}</div>
+            </div>
+            <div style="font-weight:700;color:var(--brand)">K${c.price||0}</div>
+        </label>`).join('');
+    recalcTotal();
+}
+
+window.recalcTotal = () => {
+    const checks = document.querySelectorAll('.course-chk');
+    let total = 0;
+    checks.forEach(c => { if (c.checked) total += parseFloat(c.dataset.price) || 0; });
+    const due = document.getElementById('totalDue');
+    if (due) due.textContent = 'K' + total;
+    const amt = document.getElementById('payAmount');
+    if (amt) amt.value = total;
+};
+
+
+function loadMyPaymentsLive(){
+    if (!currentUserUid && !currentUserEmail) { setTimeout(loadMyPaymentsLive, 500); return; }
+    onSnapshot(collection(db, 'payments'), snap => {
+        myPaymentsCache = [];
+        snap.forEach(d => {
+            const p = { id:d.id, ...d.data() };
+            if (p.studentUid === currentUserUid || p.studentEmail === currentUserEmail) myPaymentsCache.push(p);
+        });
+        myPaymentsCache.sort((a,b) => (b.submittedAt?.seconds||0) - (a.submittedAt?.seconds||0));
+        renderMyPayments();
+    });
+}
+
+function renderMyPayments(){
+    const wrap = document.getElementById('myPayments');
+    const payStatusText = document.getElementById('payStatusText');
+    if (myPaymentsCache.length === 0) {
+        wrap.innerHTML = emptyMsg('You have not submitted any payments yet.');
+        payStatusText.textContent = 'None';
+        return;
+    }
+    const latest = myPaymentsCache[0];
+    const map = { pending:'Pending', confirmed:'Paid', rejected:'Rejected' };
+    payStatusText.textContent = map[latest.status||'pending'] || '—';
+    wrap.innerHTML = myPaymentsCache.map(p => {
+        const tagMap = { pending:'pending', confirmed:'confirmed', rejected:'rejected' };
+        const tagClass = tagMap[p.status||'pending'] || 'none';
+        const label = (p.status||'pending').charAt(0).toUpperCase() + (p.status||'pending').slice(1);
+        const submitted = p.submittedAt ? (p.submittedAt.toDate ? p.submittedAt.toDate() : new Date(p.submittedAt)) : null;
+        const reviewed = p.reviewedAt ? (p.reviewedAt.toDate ? p.reviewedAt.toDate() : new Date(p.reviewedAt)) : null;
+        return `
+        <div class="my-payment">
+            <div class="mp-head">
+                <div style="flex:1;min-width:200px">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                        <strong style="color:var(--brand)">K${p.amount||0} via ${esc(p.method||'-')}</strong>
+                        <span class="status-tag ${tagClass}">${label}</span>
+                    </div>
+                    <div style="font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:3px">
+                        <div><i class="fa-solid fa-hashtag"></i> Transaction ID: <code style="background:#f1f5f9;padding:1px 6px;border-radius:4px">${esc(p.transactionId||'—')}</code></div>
+                        ${p.courses && p.courses.length ? `<div><i class="fa-solid fa-book"></i> Courses: ${p.courses.map(c=>esc(c.code||c.name||'')).join(', ')}</div>` : ''}
+                        <div><i class="fa-solid fa-calendar"></i> Submitted: ${submitted ? submitted.toLocaleString() : '-'}</div>
+                        ${reviewed?`<div><i class="fa-solid fa-check-circle"></i> Reviewed: ${reviewed.toLocaleString()}</div>`:''}
+                        ${p.subscriptionEnd?`<div style="color:var(--success)"><i class="fa-solid fa-circle-check"></i> Subscription active until ${fmtDate(p.subscriptionEnd)}</div>`:''}
+                        ${p.adminNote?`<div><i class="fa-solid fa-comment"></i> Admin: ${esc(p.adminNote)}</div>`:''}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+window.submitPayment = async () => {
+    const amount = parseFloat(document.getElementById('payAmount').value) || 0;
+    const method = document.getElementById('payMethod').value;
+    const txnId = document.getElementById('payTxnId').value.trim();
+    const note = document.getElementById('payNote').value.trim();
+    // Collect selected courses
+    const selectedCourses = [];
+    document.querySelectorAll('.course-chk:checked').forEach(c => {
+        selectedCourses.push({ id:c.dataset.id, code:c.dataset.code, name:c.dataset.name, price:parseFloat(c.dataset.price)||0 });
+    });
+    if (!txnId) return toast('Please enter the transaction ID as proof of payment','error');
+    if (!method) return toast('Please select a payment method','error');
+    if (amount <= 0) return toast('Please select at least one course to pay for','error');
+    try {
+        await addDoc(collection(db, 'payments'), {
+            studentUid: currentUserUid,
+            studentName: currentUserName,
+            studentEmail: currentUserEmail,
+            amount, method, transactionId: txnId, note,
+            courses: selectedCourses,
+            status: 'pending',
+            submittedAt: serverTimestamp()
+        });
+        toast('Payment submitted! The admin will review it shortly.','success');
+        document.getElementById('payTxnId').value = '';
+        document.getElementById('payNote').value = '';
+        // uncheck all courses and reset total
+        document.querySelectorAll('.course-chk').forEach(c => c.checked = false);
+        recalcTotal();
+    } catch(e){ toast('Error: '+e.message,'error'); }
+};
+
+/* ============ ANNOUNCEMENTS ============ */
+function loadAnnouncementsLive(){
+    onSnapshot(collection(db, 'announcements'), snap => {
+        announcementsCache = [];
+        snap.forEach(d => announcementsCache.push({ id:d.id, ...d.data() }));
+        announcementsCache.sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+        renderAnnouncements();
+    });
+}
+function renderAnnouncements(){
+    const full = document.getElementById('announcementsList');
+    const home = document.getElementById('homeAnnouncements');
+    const acc = getAccessState();
+    const visible = announcementsCache.filter(a => {
+        const aud = a.audience || 'All';
+        if (aud === 'All') return true;
+        if (userRole === 'admin') return true;
+        if (aud === 'Active') return acc.hasAccess;
+        if (aud === 'Trial') return acc.status === 'trial';
+        if (aud === 'Subscribed') return acc.status === 'subscribed';
+        return true;
+    });
+    const renderList = (list, lim) => {
+        const arr = lim ? list.slice(0, lim) : list;
+        if (arr.length === 0) return emptyMsg('No announcements yet.');
+        return arr.map(a => {
+            const d = a.createdAt ? (a.createdAt.toDate ? a.createdAt.toDate() : new Date(a.createdAt)) : null;
+            return `<div class="announce-item">
+                <div class="ai-title">${esc(a.title||'')}</div>
+                <div class="ai-meta"><i class="fa-solid fa-users"></i> ${esc(a.audience||'All')} &nbsp;•&nbsp; <i class="fa-solid fa-clock"></i> ${d ? d.toLocaleString() : '-'}</div>
+                <div class="ai-msg">${esc(a.message||'')}</div>
+            </div>`;
+        }).join('');
+    };
+    if (full) full.innerHTML = renderList(visible, false);
+    if (home) home.innerHTML = renderList(visible, 3);
+}
+
+/* ============ HELPERS ============ */
+function esc(s){ if (s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(ts){ if (!ts) return '-'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString(); }
+</script>
+
+</body>
+</html>
